@@ -195,7 +195,7 @@ export interface DayPlan {
 export type ItemKind = "call" | "todo" | "headsup" | "highlight" | "note";
 
 export interface Handoff {
-  kind: "website" | "phone" | "maps" | "rail" | "wiki" | "photos" | "ferry" | "street" | "booking";
+  kind: "website" | "phone" | "maps" | "rail" | "wiki" | "photos" | "ferry" | "street" | "booking" | "directions";
   label: string;
   url: string;
   /**

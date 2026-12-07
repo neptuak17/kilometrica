@@ -14,8 +14,10 @@ import {
   day as dayText,
   dayItems,
   dayStory,
+  directions,
   hours,
   isNightLine,
+  isOnTheWay,
   km,
   monthOf,
   nightChoice,
@@ -181,13 +183,43 @@ interface Props {
   onGpx: (day: DayPlan) => void;
   onClose?: () => void;
   onNext?: () => void;
+  /**
+   * The riding view on the phone (D114): choosing a place, Booked and ticks stay; moving nights, rest days and longer
+   * stays are planning, behind "Change the plan"; places to stay and bail-out stations get Directions.
+   */
+  riding?: boolean;
 }
 
-export function DayCard({ plan, data, day: d, free, readOnly, choices, onLockNight, onToggleBooked, onChooseBed, onStay, onMoveRest, onRemoveRest, onRestLength, onToggleRest, onDone, onGpx, onClose, onNext }: Props) {
+export function DayCard({
+  plan,
+  data,
+  day: d,
+  free,
+  readOnly,
+  choices,
+  onLockNight,
+  onToggleBooked,
+  onChooseBed,
+  onStay,
+  onMoveRest,
+  onRemoveRest,
+  onRestLength,
+  onToggleRest,
+  onDone,
+  onGpx,
+  onClose,
+  onNext,
+  riding = false,
+}: Props) {
   const ids = useId();
   const mine = dayItems(plan.items, d.number);
   // The night's own line is settled in Sleep below, so the day's to-dos leave it out (D64).
   const todos = mine.todos.filter((i) => !isNightLine(i));
+  // Split by when, as the to-do is (D112): what needs time, and what can wait for the road.
+  const todosBefore = todos.filter((i) => !isOnTheWay(i));
+  const todosWay = todos.filter(isOnTheWay);
+  // Directions come first on the phone (D114).
+  const linksOf = (p: Parameters<typeof placeLinks>[0] & { lat: number; lon: number }) => (riding ? [directions(p), ...placeLinks(p)] : placeLinks(p));
   const all = (kind: PlanItem["kind"]) => plan.items.filter((i) => i.day === d.number && i.kind === kind);
   const { night, unloaded, waterFood, thinned, longest, stations, beds, options, bedsUnloaded, month } = dayFacts(plan, data, d, free);
   const range = d.hoursFast !== d.hoursSlow && Math.abs(d.hoursSlow - d.hoursFast) > 0.05;
@@ -323,7 +355,7 @@ export function DayCard({ plan, data, day: d, free, readOnly, choices, onLockNig
                     <span>{rest.services.join(" · ")}</span>
                   </Part>
                 )}
-                {!readOnly && (
+                {!readOnly && !riding && (
                   <Part icon={<Icons.Calendar />} label="Move it">
                     <ul className="grid gap-1.5">
                       {rest.moves.map((m) => (
@@ -386,9 +418,14 @@ export function DayCard({ plan, data, day: d, free, readOnly, choices, onLockNig
                 <ItemList items={highlights} cap={CAPS.highlight} />
               </Part>
             )}
-            {todos.length > 0 && (
+            {todosBefore.length > 0 && (
               <Part icon={<Icons.Flag />} label="Before you go">
-                <ItemList items={todos} done={choices.done} onDone={readOnly ? undefined : onDone} />
+                <ItemList items={todosBefore} done={choices.done} onDone={readOnly ? undefined : onDone} />
+              </Part>
+            )}
+            {todosWay.length > 0 && (
+              <Part icon={<Icons.Flag />} label="On the way">
+                <ItemList items={todosWay} done={choices.done} onDone={readOnly ? undefined : onDone} />
               </Part>
             )}
             {night && (
@@ -404,7 +441,7 @@ export function DayCard({ plan, data, day: d, free, readOnly, choices, onLockNig
                     {beds.slice(0, 6).map((p) => {
                       const code = p.months[monthOf(night.date)];
                       const open = code === "o" || code === "p";
-                      const links = placeLinks(p);
+                      const links = linksOf(p);
                       return (
                         <li key={p.id} className={cn(ROW, chosen === p.id && "bg-primary/8")}>
                           <div className="grid min-w-0">
@@ -445,7 +482,7 @@ export function DayCard({ plan, data, day: d, free, readOnly, choices, onLockNig
                     <span className="font-medium">Other options</span>
                     <ul className="overflow-hidden rounded-2xl border">
                       {options.others.map(({ place: p, km: k, stop }) => {
-                        const links = placeLinks(p);
+                        const links = linksOf(p);
                         return (
                           <li key={p.id} className={ROW}>
                             <div className="grid min-w-0">
@@ -454,7 +491,7 @@ export function DayCard({ plan, data, day: d, free, readOnly, choices, onLockNig
                                 {placeKind(p)} · {km(Math.abs(k))} km {k >= 0 ? "on" : "back"} · this day {km(d.km + k)} km
                               </span>
                             </div>
-                            {!readOnly && stop && <ChooseButton chosen={false} settled={settled} onPress={() => onStay(night.index, stop.id, p.id)} />}
+                            {!readOnly && !riding && stop && <ChooseButton chosen={false} settled={settled} onPress={() => onStay(night.index, stop.id, p.id)} />}
                             {links.length > 0 && (
                               <div className="col-span-full">
                                 <Links links={links} />
@@ -484,7 +521,7 @@ export function DayCard({ plan, data, day: d, free, readOnly, choices, onLockNig
                         Booked (keeps this night when the plan changes)
                       </Label>
                     </div>
-                    {night.alternatives.length > 0 && (
+                    {night.alternatives.length > 0 && !riding && (
                       <details className="group">
                         <summary className="flex cursor-pointer list-none items-center gap-1.5 text-primary">
                           Stay somewhere else this night
@@ -513,12 +550,25 @@ export function DayCard({ plan, data, day: d, free, readOnly, choices, onLockNig
             )}
             {ride && plan.inputs.bailouts && stations.length > 0 && (
               <Part icon={<Icons.Train />} label="Bail-out">
-                <span className="tabular-nums">
-                  {stations
-                    .slice(0, 6)
-                    .map((s) => `${s.p.name} (km ${Math.round(s.at)})`)
-                    .join(" · ")}
-                </span>
+                {riding ? (
+                  <ul className="grid gap-1.5">
+                    {stations.slice(0, 6).map((s) => (
+                      <li key={s.p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span className="tabular-nums">
+                          {s.p.name} (km {Math.round(s.at)})
+                        </span>
+                        <Links links={[directions(s.p)]} />
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <span className="tabular-nums">
+                    {stations
+                      .slice(0, 6)
+                      .map((s) => `${s.p.name} (km ${Math.round(s.at)})`)
+                      .join(" · ")}
+                  </span>
+                )}
                 {/* The operator and its bike rules (D63): no site takes the station and date in a link. */}
                 <Links links={railLinks(stations.slice(0, 6).map((s) => s.p.country))} />
               </Part>
@@ -528,7 +578,7 @@ export function DayCard({ plan, data, day: d, free, readOnly, choices, onLockNig
 
         {(ride && !readOnly) || (onNext && next) ? (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t pt-4 print:hidden">
-            {ride && !readOnly && !isLastRide && !free && (
+            {ride && !readOnly && !riding && !isLastRide && !free && (
               <div className="flex items-center gap-2">
                 <Checkbox id={`${ids}-rest`} isSelected={plan.restAfter.includes(d.ride!)} onChange={() => onToggleRest(d.ride!)} />
                 <Label htmlFor={`${ids}-rest`} className="font-normal">

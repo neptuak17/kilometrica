@@ -91,6 +91,7 @@ import { PlanMap } from "./PlanMap";
 import { Profile } from "./Profile";
 import { TripBook } from "./TripBook";
 import { Questions } from "./Questions";
+import { RIDING, RidingView } from "./RidingView";
 import { useRouteList } from "./routes";
 import { deletePlan, download, fileSafe, savedPlans, savePlan } from "./storage";
 
@@ -439,6 +440,19 @@ function PlanPage({ start }: { start: Start }) {
   const [readOnly, setReadOnly] = useState(start.readOnly);
   // "Just look" at a shared plan this browser already keeps (D112).
   const [looking, setLooking] = useState(false);
+  // The riding view (D114): a kept or shared plan opened on a screen narrower than a tablet; a new plan opens planning.
+  const narrow = useNarrow();
+  const [riding, setRiding] = useState(() => !!start.doc && window.matchMedia(NARROW).matches);
+  useEffect(() => {
+    // The phone's back button moves between the riding view and the planning page as the buttons do.
+    const onPop = (e: PopStateEvent) => {
+      const state = e.state as Record<string, unknown> | null;
+      if (state?.[RIDING]) setRiding(true);
+      else if (state?.planning) setRiding(false);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
   const [pass, setPass] = useState(readPass);
   const [full, setFull] = useState<FullFiles | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -567,7 +581,7 @@ function PlanPage({ start }: { start: Start }) {
   useEffect(() => {
     if (!doc || readOnly) return;
     savePlan(doc);
-    if (!new URLSearchParams(window.location.search).has("plan")) window.history.replaceState(null, "", `/plan?plan=${doc.id}`);
+    if (!new URLSearchParams(window.location.search).has("plan")) window.history.replaceState(window.history.state, "", `/plan?plan=${doc.id}`);
   }, [doc, readOnly]);
 
   // The plan on the newer audit (D111): each night at its town where the new audit has it, the others planned again,
@@ -655,7 +669,8 @@ function PlanPage({ start }: { start: Start }) {
   if (error)
     return (
       <Page>
-        <p className="text-destructive">{error}</p>
+        {/* The plan needs a signal to open (D114): said plainly, not as a technical error. */}
+        <p className="text-destructive">{navigator.onLine ? error : "No signal: this plan needs one to open. The trip book works without one."}</p>
       </Page>
     );
   if (!files || !inputs || !plan || !shown || !data || !doc)
@@ -740,10 +755,7 @@ function PlanPage({ start }: { start: Start }) {
     </Header>
   );
 
-  return (
-    <div className="min-h-screen bg-background font-sans text-sm text-foreground">
-      {header}
-      {!readOnly && (preview || (history.last && history.last !== hidden && changes?.summary)) && (
+  const changeBar = !readOnly && (preview || (history.last && history.last !== hidden && changes?.summary)) && (
         <div className="sticky top-0 z-20">
           {preview ? (
             <ChangeBar
@@ -782,9 +794,10 @@ function PlanPage({ start }: { start: Start }) {
             />
           )}
         </div>
-      )}
+      );
 
-      <main className="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 pt-7 pb-14 sm:px-8">
+  const notices = (
+    <>
         {readOnly && start.kept && !looking ? (
           // The same plan, by its id, already kept here (D112): sent to the phone and back, or shared again.
           <Alert>
@@ -884,6 +897,64 @@ function PlanPage({ start }: { start: Start }) {
               </Button>
             </AlertAction>
           </Alert>
+        )}
+    </>
+  );
+
+  // The riding view on the phone (D114), with the same header, change bar and notices.
+  if (riding && narrow)
+    return (
+      <div className="min-h-screen bg-background font-sans text-sm text-foreground">
+        {header}
+        {changeBar}
+        <RidingView
+          plan={plan}
+          data={data}
+          geometry={files.geometry}
+          attribution={files.manifest.attribution}
+          free={free}
+          readOnly={readOnly}
+          notices={notices}
+          title={<TitleBlock plan={plan} />}
+          onToggleBooked={(k) => {
+            const action = bookedAction(plan, k, !choices.booked.includes(k));
+            if (action) apply(action);
+          }}
+          onChooseBed={(k, id) => apply({ type: "bed", night: k, place: id })}
+          onDone={toggleDone}
+          onGpx={onGpx}
+          onTripBook={() => onExport("trip-book")}
+          onChangePlan={() => {
+            window.history.pushState({ planning: true }, "");
+            setRiding(false);
+            window.scrollTo(0, 0);
+          }}
+        />
+      </div>
+    );
+
+  return (
+    <div className="min-h-screen bg-background font-sans text-sm text-foreground">
+      {header}
+      {changeBar}
+
+      <main className="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 pt-7 pb-14 sm:px-8">
+        {notices}
+
+        {narrow && !editing && (
+          <Button
+            variant="outline"
+            size="lg"
+            className="w-full"
+            onPress={() => {
+              if ((window.history.state as Record<string, unknown> | null)?.planning) window.history.back();
+              else setRiding(true);
+              window.scrollTo(0, 0);
+            }}
+          >
+            <Icons.ChevronLeft data-icon="inline-start" />
+            Back to the riding view
+          </Button>
         )}
 
         <div className="grid gap-3">
@@ -1074,6 +1145,20 @@ function PlanPage({ start }: { start: Start }) {
       </main>
     </div>
   );
+}
+
+/** Narrower than a tablet: where a plan opens in the riding view (D114). */
+const NARROW = "(max-width: 767px)";
+
+function useNarrow(): boolean {
+  const [narrow, setNarrow] = useState(() => window.matchMedia(NARROW).matches);
+  useEffect(() => {
+    const m = window.matchMedia(NARROW);
+    const on = () => setNarrow(m.matches);
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, []);
+  return narrow;
 }
 
 /** "day 4", "days 15–21", "days 3, 7–9 and 12". */

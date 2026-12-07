@@ -7,11 +7,12 @@ import { dayStory } from "./brief";
 import { planChanges } from "./changes";
 import { choicesOf, DOCUMENT_VERSION, parseDocument, toDocument } from "./document";
 import { calendarFile, dayGpx, tripGpx } from "./exports";
-import { dayWeather } from "./facts";
+import { dayWeather, ridingDay } from "./facts";
 import { bearing, type Geometry } from "./geometry";
 import {
   bookingSearches,
   dayItems,
+  directions,
   isNightLine,
   mapsSearch,
   nightChoice,
@@ -631,6 +632,25 @@ describe("links", () => {
     unesco: false,
     rank: 0.5,
     ...over,
+  });
+
+  it("opens the riding view on today's day, day 1 before the trip, and the trip after it (D114)", () => {
+    const days = [
+      { number: 1, date: "2027-09-15" },
+      { number: 2, date: "2027-09-16" },
+      { number: 3, date: "2027-09-17" },
+    ];
+    expect(ridingDay(days, "2027-03-01")).toBe(1);
+    expect(ridingDay(days, "2027-09-16")).toBe(2);
+    expect(ridingDay(days, "2027-09-17")).toBe(3);
+    expect(ridingDay(days, "2027-09-18")).toBeNull();
+    expect(ridingDay([], "2027-09-16")).toBeNull();
+  });
+
+  it("gives directions by bike from wherever the rider is, carrying only the place's position (D114)", () => {
+    const d = directions({ lat: 43.5280123, lon: 3.9270456 });
+    expect(d).toEqual({ kind: "directions", label: "Directions", url: "https://www.google.com/maps/dir/?api=1&destination=43.528012,3.927046&travelmode=bicycling" });
+    expect(d.url).not.toContain("origin");
   });
 
   it("links Wikipedia in the rider's language, else English, else the local article, and adds photos", () => {

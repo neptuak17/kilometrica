@@ -110,20 +110,20 @@ function Copy({ text, label, variant = "outline" }: { text: string; label: strin
   );
 }
 
-export function BeforeYouGo({ plan, free, readOnly, isPrivate, done, onDone, onShowDay, onExport, links }: Props) {
+/**
+ * The to-do (D64): what's left before the trip, by group, then what can wait for the road, day by day (D112, D113), and
+ * what's done. On the planning page under Before you go, and on its own in the riding view on the phone (D114).
+ */
+export function ToDoCard({
+  plan,
+  readOnly,
+  done,
+  onDone,
+  onShowDay,
+}: Pick<Props, "plan" | "readOnly" | "done" | "onDone" | "onShowDay">) {
   const base = useId();
   const list = toDo(plan.items, plan.choices);
-  const [qr, setQr] = useState(false);
   const [showDone, setShowDone] = useState(false);
-  if (free) {
-    return (
-      <Locked title="Before you go">
-        {plural(list.open.length, "thing")} to sort out before you go, {list.onTheWay.length} more on the way. The list, the trip book, GPX and calendar files, sharing and sending the plan to your phone,
-        with a Trip Pass.
-      </Locked>
-    );
-  }
-
   // One line: a tick for the checks the rider settles here; nights settle on their day card, calls in the walk-through.
   const line = (i: PlanItem, isDone: boolean) => {
     const id = `${base}-${i.id}`;
@@ -176,43 +176,61 @@ export function BeforeYouGo({ plan, free, readOnly, isPrivate, done, onDone, onS
     });
 
   return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-lg font-semibold">To do</CardTitle>
+        <CardDescription>
+          {list.open.length > 0 && `${plural(list.open.length, "thing")} to sort out before you go. Each line takes you to its day. `}
+          {OPENING_REMINDER}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-4">
+        {list.open.length === 0 ? (
+          <div className="flex items-center gap-3 rounded-2xl bg-primary/8 px-4 py-3.5">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
+              <Icons.Check className="size-4" aria-hidden="true" />
+            </span>
+            <span className="text-base font-semibold">{list.onTheWay.length ? "Hooray! Everything before you go is taken care of!" : "Hooray! Everything is taken care of!"}</span>
+          </div>
+        ) : (
+          groups(list.open, false)
+        )}
+        {list.onTheWay.length > 0 && <OnTheWay items={list.onTheWay} plan={plan} line={line} />}
+        {list.done.length > 0 && (
+          <div className="grid gap-4">
+            <div>
+              <Button variant="link" size="sm" className="px-0" onPress={() => setShowDone(!showDone)}>
+                {showDone ? "Hide what's done" : `Show the ${list.done.length} done`}
+                <Icons.ChevronDown data-icon="inline-end" className={cn("transition-transform", showDone && "rotate-180")} />
+              </Button>
+            </div>
+            {showDone && groups(list.done, true)}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+export function BeforeYouGo({ plan, free, readOnly, isPrivate, done, onDone, onShowDay, onExport, links }: Props) {
+  const base = useId();
+  const list = toDo(plan.items, plan.choices);
+  const [qr, setQr] = useState(false);
+  if (free) {
+    return (
+      <Locked title="Before you go">
+        {plural(list.open.length, "thing")} to sort out before you go, {list.onTheWay.length} more on the way. The list, the trip book, GPX and calendar files, sharing and sending the plan to your phone,
+        with a Trip Pass.
+      </Locked>
+    );
+  }
+
+  return (
     <section aria-labelledby={`${base}-title`} className="grid gap-5">
       <h2 id={`${base}-title`} className="text-2xl font-bold tracking-tight">
         Before you go
       </h2>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg font-semibold">To do</CardTitle>
-          <CardDescription>
-            {list.open.length > 0 && `${plural(list.open.length, "thing")} to sort out before you go. Each line takes you to its day. `}
-            {OPENING_REMINDER}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-4">
-          {list.open.length === 0 ? (
-            <div className="flex items-center gap-3 rounded-2xl bg-primary/8 px-4 py-3.5">
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
-                <Icons.Check className="size-4" aria-hidden="true" />
-              </span>
-              <span className="text-base font-semibold">{list.onTheWay.length ? "Hooray! Everything before you go is taken care of!" : "Hooray! Everything is taken care of!"}</span>
-            </div>
-          ) : (
-            groups(list.open, false)
-          )}
-          {list.onTheWay.length > 0 && <OnTheWay items={list.onTheWay} plan={plan} line={line} />}
-          {list.done.length > 0 && (
-            <div className="grid gap-4">
-              <div>
-                <Button variant="link" size="sm" className="px-0" onPress={() => setShowDone(!showDone)}>
-                  {showDone ? "Hide what's done" : `Show the ${list.done.length} done`}
-                  <Icons.ChevronDown data-icon="inline-end" className={cn("transition-transform", showDone && "rotate-180")} />
-                </Button>
-              </div>
-              {showDone && groups(list.done, true)}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      <ToDoCard plan={plan} readOnly={readOnly} done={done} onDone={onDone} onShowDay={onShowDay} />
 
       <Card>
         <CardHeader>

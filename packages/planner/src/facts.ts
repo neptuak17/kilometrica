@@ -156,3 +156,13 @@ export function planFigures(p: PlanResult) {
     busy: p.mode === "full" ? `${km(busy)} km` : "with a Trip Pass",
   };
 }
+
+/**
+ * The day the riding view opens on (D114): today's during the trip, day 1 before it, and null after it (the trip
+ * screen). `today` is the phone's own date, "YYYY-MM-DD".
+ */
+export function ridingDay(days: readonly { number: number; date: string }[], today: string): number | null {
+  if (!days.length) return null;
+  if (today < days[0]!.date) return days[0]!.number;
+  return days.find((d) => d.date === today)?.number ?? null;
+}

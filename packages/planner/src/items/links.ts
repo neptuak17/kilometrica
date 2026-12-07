@@ -144,6 +144,18 @@ export function placeLinks(
   return out;
 }
 
+/**
+ * Directions to a place by bike, from wherever the rider is (D114, D41): Google Maps' free link, with no origin, so it
+ * routes from the phone's own position. The link carries only the place's position; the rider's never reaches us.
+ */
+export function directions(p: { lat: number; lon: number }): Handoff {
+  return {
+    kind: "directions",
+    label: "Directions",
+    url: `https://www.google.com/maps/dir/?api=1&destination=${p.lat.toFixed(6)},${p.lon.toFixed(6)}&travelmode=bicycling`,
+  };
+}
+
 /** The nights at a stop: in that night, out the next morning, or after the rest days that follow (D74, D80). */
 export function nightStay(night: NightPlan, restAfter: number[], inputs?: Pick<PlanInputs, "restLength">): { checkIn: string; checkOut: string } {
   const rest = restAfter.includes(night.afterRide) ? restLengthOf(inputs ?? {}, night.afterRide) : 0;
