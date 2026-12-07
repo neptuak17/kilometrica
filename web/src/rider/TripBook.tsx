@@ -27,6 +27,7 @@ import {
   nightChoice,
   nightOfDay,
   oneIn,
+  OPENING_REMINDER,
   placeKind,
   placeLinks,
   placeTitle,
@@ -482,15 +483,23 @@ function TripPage({ plan, geometry, routeName, levelName, link, pages, pageOf }:
 }
 
 function BeforeYouGoPage({ plan, pages, pageOf }: { plan: PlanResult; pages: number; pageOf: (n: number) => number }) {
-  // What's still to sort out, as the to-do shows it (D64).
-  const open = toDo(plan.items, plan.choices).open;
+  // What's still to sort out, as the to-do shows it (D64); what can wait for the road is on its day's page (D112).
+  const { open, onTheWay } = toDo(plan.items, plan.choices);
   const groups = GROUPS.map((g) => ({ title: g.title, items: open.filter(g.test) })).filter((g) => g.items.length);
   return (
     <Sheet page={2} pages={pages} left={`${plan.brief.title} · Kilometrica trip book`}>
       <header className="grid gap-1">
         <Kicker>{plan.brief.title}</Kicker>
         <h1 className="text-[28px] leading-tight font-bold tracking-tight">Before you go</h1>
-        <p className="text-[15px]">{open.length ? `${open.length === 1 ? "1 thing" : `${open.length} things`} left to sort out. Tick them off as you go.` : "Hooray! Everything is taken care of!"}</p>
+        <p className="text-[15px]">
+          {open.length
+            ? `${open.length === 1 ? "1 thing" : `${open.length} things`} to sort out before you go. Tick them off as you go.`
+            : onTheWay.length
+              ? "Hooray! Everything before you go is taken care of!"
+              : "Hooray! Everything is taken care of!"}
+          {onTheWay.length > 0 && ` ${onTheWay.length === 1 ? "1 more thing" : `${onTheWay.length} more things`} can wait for the road: they're on their day's page.`}
+        </p>
+        <p className="text-[13px] text-muted-foreground">{OPENING_REMINDER}</p>
       </header>
       {groups.map((g) => (
         <section key={g.title} className="grid">
@@ -534,7 +543,10 @@ function DayPage({ plan, data, d, geometry, page, pages }: { plan: PlanResult; d
   }, [plan, data.effort, d]);
   // Once the rider has chosen, the night shows only that (D95).
   const stay = night ? nightChoice(data, night, plan.choices, plan.inputs.sleep) : null;
-  const openToday = toDo(plan.items, plan.choices).open.filter((i) => i.day === d.number);
+  const today = toDo(plan.items, plan.choices);
+  const openToday = today.open.filter((i) => i.day === d.number);
+  // What can wait for the road (D112, D113): the day before, or that morning.
+  const wayToday = today.onTheWay.filter((i) => i.day === d.number);
   return (
     <Sheet page={page} pages={pages} left={`${plan.brief.title} · Day ${d.number} · ${dayText(d.date)}`}>
       <header className="flex items-end justify-between gap-4">
@@ -648,8 +660,21 @@ function DayPage({ plan, data, d, geometry, page, pages }: { plan: PlanResult; d
           {openToday.length > 0 && (
             <Part icon={<Icons.Flag />} label="Before you go">
               <span>
-                {openToday.length} {openToday.length === 1 ? "thing" : "things"} left to sort out for this day: page 2.
+                {openToday.length} {openToday.length === 1 ? "thing" : "things"} to sort out for this day before you go: page 2.
               </span>
+            </Part>
+          )}
+          {wayToday.length > 0 && (
+            <Part icon={<Icons.Flag />} label="On the way">
+              {wayToday.map((i) => (
+                <div key={i.id} className="grid grid-cols-[22px_minmax(0,1fr)] gap-x-2.5">
+                  <Tick on={false} />
+                  <span>
+                    {i.title}
+                    {i.why && <span className="text-muted-foreground">. {i.why}</span>}
+                  </span>
+                </div>
+              ))}
             </Part>
           )}
           {night && stay && (

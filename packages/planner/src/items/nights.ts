@@ -111,9 +111,19 @@ export function nightOfDay(plan: Pick<PlanResult, "days" | "nights">, d: DayPlan
 }
 
 /**
+ * Said once, at the top of the to-do and in the trip book (D113), not on every night: most places publish no dates, a
+ * place without them still counts as possibly open (D18), and checking is the rider's whenever they book.
+ */
+export const OPENING_REMINDER = "Few places publish when they're open: check the one you pick is open, whenever you book.";
+
+/**
  * One line per night, until the day card settles it: a place chosen there, or Booked. The line is a nudge, not a copy
  * of the day card: the places, their links and the other options are on the card, which its Day button opens. The id
  * carries the stop, so a night moved to another town is a new line.
+ *
+ * A night needs sorting before the trip only when no place is known nearby, there is only one, it's a book-ahead
+ * night, or a booking no longer fits it; every other night is On the way, the day before or that morning (D112, D113).
+ * Unknown opening dates never decide it.
  */
 export function nightItems(data: PlanData, core: PlanCore, add: Add) {
   const { inputs, days, nights } = core;
@@ -139,10 +149,6 @@ export function nightItems(data: PlanData, core: PlanCore, add: Add) {
       nudges.push(`No known ${sleepNoun(inputs.sleep)} within 5 km of the route: look further, or change how you sleep.`);
       rank = 48;
     } else {
-      if (n.beds.open + n.beds.partly + n.beds.unmanaged === 0) {
-        nudges.push(`Check ahead if ${n.beds.count === 1 ? "it's" : "they're"} open.`);
-        rank = 42;
-      }
       if (n.beds.count === 1) {
         const b = n.planB.after ?? n.planB.before;
         nudges.push(`Only one place nearby${b ? `; other options: ${stopName(b.stop)}, ${km(Math.abs(b.km))} km ${b.km > 0 ? "on" : "back"}` : ""}.`);
@@ -159,6 +165,8 @@ export function nightItems(data: PlanData, core: PlanCore, add: Add) {
       }
     }
     const chosen = chosenBed(data, n, core.choices, inputs.sleep);
+    // Nothing to flag and places to choose from: it can wait for the road (D112, D113).
+    const onTheWay = !nudges.length && n.beds.count > 1;
     add({
       id: `bed:${n.index}:${n.stop.id}`,
       kind: "todo",
@@ -166,7 +174,8 @@ export function nightItems(data: PlanData, core: PlanCore, add: Add) {
       fromM: n.stop.at_m,
       toM: n.stop.at_m,
       title: `${n.wildCamp ? "Find a place to camp" : "Find accommodation"} at ${name} for ${dayText(n.date)}${stayNights > 1 ? `, ${stayNights} nights` : ""}`,
-      why: nudges.join(" "),
+      why: onTheWay ? `${n.beds.count} places here: book the day before if you like.` : nudges.join(" "),
+      ...(onTheWay ? { when: "way" as const } : {}),
       rank,
       topic: "sleep",
       evidence: { source: "stops.json (D18); OpenHolidays; Eurostat" },

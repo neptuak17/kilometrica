@@ -331,10 +331,17 @@ describe("makePlan", () => {
     expect(lines).toHaveLength(rooms.nights.length);
     expect(lines[0]!.title).toMatch(/^Find accommodation at Town \d+ for \w{3} \d+ \w{3}, 2 nights$/);
     expect(lines[1]!.title).not.toContain("2 nights");
-    expect(lines.every((i) => i.why.includes("Check ahead if they're open."))).toBe(true); // hotels publish no dates
+    // Unknown dates never decide when a night is sorted (D113): two hotels with no dates can wait for the road.
+    expect(lines.some((i) => i.why.includes("Check ahead"))).toBe(false);
+    for (const i of lines) {
+      if (i.when === "way") expect(i.why).toBe("2 places here: book the day before if you like.");
+      else expect(i.why).toMatch(/Book ahead/);
+    }
+    expect(lines.some((i) => i.when === "way")).toBe(true);
     expect(lines.every((i) => i.handoffs.length === 0)).toBe(true); // the day card has the places and their links
+    // One campsite a stop: only one place keeps every night before the trip.
     const camping = makePlan(data(), inputs({ sleep: "camping" }));
-    expect(camping.items.filter(isNightLine).some((i) => i.why.includes("Check ahead"))).toBe(false); // campsites publish theirs
+    expect(camping.items.filter(isNightLine).every((i) => i.when === undefined && i.why.startsWith("Only one place nearby"))).toBe(true);
     const noCamps = data({ stops: Array.from({ length: 29 }, (_, i) => stop((i + 1) * 10, { beds: [{ kind: "hotel", count: 1, seasons: [["????????????", 1]] }] })) });
     const p = makePlan(noCamps, inputs({ sleep: "camping" }));
     expect(p.items.filter(isNightLine).some((i) => i.why.startsWith("Wild camp if it's feasible"))).toBe(true);
@@ -371,6 +378,32 @@ describe("makePlan", () => {
     expect(toDo(reopened.items, reopened.choices).open.map((i) => i.id)).toEqual([start]);
   });
 
+  it("splits the to-do into before you go and on the way; ready when nothing's left before (D112, D113)", () => {
+    const p = makePlan(data(), inputs({ sleep: "rooms" }));
+    const t = toDo(p.items, p.choices);
+    expect(t.onTheWay.length).toBeGreaterThan(0);
+    expect(t.onTheWay.every((i) => i.when === "way")).toBe(true);
+    expect(t.open.some((i) => i.when === "way")).toBe(false);
+    const prepare = (q: typeof p) => q.brief.lines.find((l) => l.topic === "prepare")!;
+    expect(prepare(p).answer).toMatch(new RegExp(`; ${t.onTheWay.length} more on the way\\.$`));
+    expect(prepare(p).more).toBe(t.open.length + t.onTheWay.length);
+    // Everything before the trip settled: its nights booked, its checks ticked, its decisions answered.
+    const nights = t.open.filter(isNightLine).map((i) => Number(i.id.split(":")[1]));
+    const before = {
+      ...NO_CHOICES,
+      booked: nights,
+      locked: Object.fromEntries(nights.map((k) => [k, p.nights[k]!.stop.id])),
+      done: t.open.filter((i) => i.kind === "todo" && !isNightLine(i)).map((i) => i.id),
+      dismissed: t.open.filter((i) => i.kind === "call").map((i) => i.id),
+    };
+    const ready = makePlan(data(), inputs({ sleep: "rooms" }), before);
+    const left = toDo(ready.items, ready.choices);
+    expect(left.open).toEqual([]);
+    expect(left.onTheWay.length).toBe(t.onTheWay.length);
+    expect(ready.brief.readiness).toBe("Ready to go: nothing left to sort out before you leave");
+    expect(prepare(ready).answer).toBe(`Nothing before you go; ${left.onTheWay.length} things on the way.`);
+  });
+
   it("highlights an unfilled gap and counts it as ridden; a ferry becomes a check (D50)", () => {
     const gap = makePlan(data({ gapAtKm: 155 }), inputs({ toM: 300_000 }));
     expect(gap.items.some((i) => i.id === "gap:155000" && i.kind === "note")).toBe(true);
@@ -384,7 +417,12 @@ describe("makePlan", () => {
     const p2 = makePlan(two, inputs());
     const lines = p2.items.filter((i) => i.id.startsWith("ferry:"));
     expect(lines.map((i) => i.id)).toEqual(["ferry:155000+158000"]);
-    expect(lines[0]!.title).toMatch(/^2 ferries on day \d: check their seasons and times$/);
+    expect(lines[0]!.title).toMatch(/^2 ferries on day \d: check they sail on \w{3} \d+ \w{3}$/);
+    expect(lines[0]!.when).toBeUndefined(); // before the trip
+    // Their times can wait for the road (D112).
+    const times = p2.items.find((i) => i.id === "ferry-times:155000+158000")!;
+    expect(times.title).toMatch(/^2 ferries on day \d: check the sailing times$/);
+    expect(times.when).toBe("way");
     const day = p2.days.find((d) => d.number === lines[0]!.day)!;
     expect(dayStory(two, day, p2.items)).toContain("; 2 ferry crossings.");
   });

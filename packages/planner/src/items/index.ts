@@ -22,7 +22,7 @@ import { openFood, type SupplyGap, supplyAdvice, supplyGaps } from "./supplies";
 import { travelItems } from "./travel";
 
 export { bookingSearches, mapsSearch, nightsAt, nightStay, placeLinks, RAIL, railLinks, streetPhotos, wikiLinks } from "./links";
-export { chosenBed, type NightChoice, nightChoice, nightOfDay, nightOptions, type NightOptions, WILD_CAMP } from "./nights";
+export { chosenBed, type NightChoice, nightChoice, nightOfDay, nightOptions, type NightOptions, OPENING_REMINDER, WILD_CAMP } from "./nights";
 export { CAPS, STEEP } from "./shared";
 export { foodOnDay } from "./supplies";
 export { SCHENGEN } from "./travel";
@@ -79,14 +79,27 @@ export const openItems = (items: PlanItem[], done: string[], dismissed: string[]
 /** A night's line in the to-do (D64). */
 export const isNightLine = (i: PlanItem) => i.kind === "todo" && i.id.startsWith("bed:");
 
+/** A line that can wait for the road (D112, D113): the day before or that morning. */
+export const isOnTheWay = (i: PlanItem) => i.when === "way";
+
 /**
- * What's left to sort out before the trip (D64): the calls not yet answered, the nights not yet settled on their day
- * card, and the other to-dos not yet ticked, calls first; and what's done. The plan is complete when `open` is empty.
+ * What's left to sort out (D64), split by when (D112, D113). `open`: before the trip, the calls not yet answered, the
+ * nights not yet settled on their day card and the other to-dos not yet ticked, calls first. `onTheWay`: what can wait
+ * for the road, in the order of the trip, with the heads-up about food on a holiday or a Sunday. `done`: what's done,
+ * of either. The plan is complete when `open` is empty.
  */
-export function toDo(items: PlanItem[], choices: PlanChoices): { open: PlanItem[]; done: PlanItem[] } {
-  const isDone = (i: PlanItem) => (i.kind === "call" ? choices.dismissed.includes(i.id) : isNightLine(i) ? !!i.settled : choices.done.includes(i.id));
+export function toDo(items: PlanItem[], choices: PlanChoices): { open: PlanItem[]; onTheWay: PlanItem[]; done: PlanItem[] } {
+  const isDone = (i: PlanItem) =>
+    i.kind === "call"
+      ? choices.dismissed.includes(i.id)
+      : isNightLine(i)
+        ? !!i.settled
+        : choices.done.includes(i.id) || (i.kind === "headsup" && choices.dismissed.includes(i.id));
   // In the order of the trip: by day, the whole trip's lines last.
-  const mine = items.filter((i) => i.kind === "call" || i.kind === "todo").sort((a, b) => (a.day ?? Infinity) - (b.day ?? Infinity));
-  const open = mine.filter((i) => !isDone(i));
-  return { open: [...open.filter((i) => i.kind === "call"), ...open.filter((i) => i.kind !== "call")], done: mine.filter(isDone) };
+  const mine = items
+    .filter((i) => i.kind === "call" || i.kind === "todo" || (i.kind === "headsup" && isOnTheWay(i)))
+    .sort((a, b) => (a.day ?? Infinity) - (b.day ?? Infinity));
+  const left = mine.filter((i) => !isDone(i));
+  const open = left.filter((i) => !isOnTheWay(i));
+  return { open: [...open.filter((i) => i.kind === "call"), ...open.filter((i) => i.kind !== "call")], onTheWay: left.filter(isOnTheWay), done: mine.filter(isDone) };
 }

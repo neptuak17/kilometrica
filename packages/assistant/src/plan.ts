@@ -268,8 +268,13 @@ const items: Tool<PlanContext> = {
     const kind = arg.str(args, "kind") as PlanItem["kind"] | undefined;
     let list: PlanItem[];
     let more = 0;
-    if (arg.bool(args, "left")) list = toDo(p.items, p.choices).open;
-    else if (n !== undefined) {
+    if (arg.bool(args, "left")) {
+      // Everything left, before the trip and on the way (D112), as one list: calls first, then by day (A3's cases
+      // predate the split). The food heads-up on the way is already among the heads-ups.
+      const t = toDo(p.items, p.choices);
+      const all = [...t.open, ...t.onTheWay.filter((i) => i.kind !== "headsup")].sort((a, b) => (a.day ?? Infinity) - (b.day ?? Infinity));
+      list = [...all.filter((i) => i.kind === "call"), ...all.filter((i) => i.kind !== "call")];
+    } else if (n !== undefined) {
       // A day's items within its attention budget, as its card shows them (11.6).
       const di = dayItems(p.items, n);
       list = [...di.calls, ...di.todos, ...di.headsups.shown, ...di.highlights.shown, ...p.items.filter((i) => i.day === n && i.kind === "note")];

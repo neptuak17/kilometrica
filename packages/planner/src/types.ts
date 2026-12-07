@@ -238,6 +238,11 @@ export interface PlanItem {
    * while the night is still to sort. Other to-dos are settled by the rider's tick, calls by an answer.
    */
   settled?: string;
+  /**
+   * When it can be sorted (D112, D113): "way" for On the way, the day before or that morning; absent for Before you
+   * go. Carried by to-do lines, and by the heads-up about food places on a holiday or a Sunday.
+   */
+  when?: "way";
 }
 
 export interface NightPlan {

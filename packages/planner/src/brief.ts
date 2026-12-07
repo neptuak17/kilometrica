@@ -127,9 +127,9 @@ export function makeBrief(data: PlanData, core: PlanCore, items: PlanItem[]): Br
   const month = MONTHS_LONG[monthOf(inputs.startDate)]!;
   const noBed = nights.filter((n) => n.beds.count === 0).length;
   const unknown = nights.filter((n) => n.beds.count > 0 && n.beds.open + n.beds.partly + n.beds.unmanaged === 0).length;
-  // What's still to sort out, as the to-do shows it (D64).
-  const open = toDo(items, core.choices).open;
-  const sleepItems = open.filter(isNightLine);
+  // What's still to sort out, as the to-do shows it (D64): before the trip, and on the way (D112, D113).
+  const { open, onTheWay } = toDo(items, core.choices);
+  const sleepItems = [...open, ...onTheWay].filter(isNightLine);
   lines.push({
     topic: "sleep",
     question: "Where will I sleep?",
@@ -174,24 +174,28 @@ export function makeBrief(data: PlanData, core: PlanCore, items: PlanItem[]): Br
   const calls = open.filter((i) => i.kind === "call").length;
   const travelItems = open.filter((i) => i.id.startsWith("travel:"));
   const trains = travelItems.filter((i) => !i.title.includes("no bike")).length;
-  const checks = open.length - calls - sleepItems.length - travelItems.length;
+  const nightsBefore = open.filter(isNightLine).length;
+  const checks = open.length - calls - nightsBefore - travelItems.length;
+  const way = onTheWay.length;
   lines.push({
     topic: "prepare",
     question: "What do I sort out before I go?",
     answer: open.length
       ? [
           calls ? plural(calls, "decision") : null,
-          sleepItems.length ? `accommodation for ${plural(sleepItems.length, "night")}` : null,
+          nightsBefore ? `accommodation for ${plural(nightsBefore, "night")}` : null,
           checks ? plural(checks, "check") : null,
           trains === 2 ? "trains both ends" : trains === 1 ? "a train at one end" : null,
           travelItems.length > trains ? "how to get there and back" : null,
         ]
           .filter(Boolean)
           .join(", ")
-          .replace(/^./, (c) => c.toUpperCase()) + "."
-      : "Nothing: everything is taken care of.",
-    more: open.length,
-    moreIds: open.map((i) => i.id),
+          .replace(/^./, (c) => c.toUpperCase()) + (way ? `; ${way} more on the way.` : ".")
+      : way
+        ? `Nothing before you go; ${plural(way, "thing")} on the way.`
+        : "Nothing: everything is taken care of.",
+    more: open.length + onTheWay.length,
+    moreIds: [...open, ...onTheWay].map((i) => i.id),
   });
 
   const highlights = items.filter((i) => i.kind === "highlight" && i.id.startsWith("highlight:")).slice(0, 3);
@@ -209,7 +213,9 @@ export function makeBrief(data: PlanData, core: PlanCore, items: PlanItem[]): Br
   const readiness = calls
     ? `${plural(calls, "decision")} to make`
     : !open.length
-      ? "Ready to go: everything is taken care of"
+      ? onTheWay.length
+        ? "Ready to go: nothing left to sort out before you leave"
+        : "Ready to go: everything is taken care of"
       : `Ready to go${noBed ? "" : ": accommodation every night"}${beyond.length ? "" : `${noBed ? ": " : ", "}every day within your level`}, ${plural(open.length, "thing")} to sort out before you leave`;
 
   // Things to be aware of on the trip (D75; was "how well we know these days"): in words, never a percentage (D57).

@@ -102,6 +102,8 @@ export function openFood(data: PlanData, d: DayPlan, add: Add) {
         topic: "risk",
         evidence: { places: eat.ids, source: "OSM opening_hours" },
         handoffs: [],
+        // Also in the to-do's On the way, for the day before (D112).
+        when: "way",
       });
     }
   }

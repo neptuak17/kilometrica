@@ -4,12 +4,13 @@
  *
  * The to-do is a summary of what's left to decide (D64): the calls not yet answered, the nights not yet settled on
  * their day card, and the other checks not yet ticked. Each line takes the rider to its day, where the detail and the
- * links are; done lines leave the list, and come back if the rider undoes what settled them.
+ * links are; done lines leave the list, and come back if the rider undoes what settled them. What needs time comes
+ * first; what can wait for the day before or that morning follows, On the way, day by day (D112, D113).
  */
-import { isNightLine, type PlanItem, type PlanResult, plural, toDo } from "@dpg/planner";
+import { day as dayText, isNightLine, OPENING_REMINDER, type PlanItem, type PlanResult, plural, toDo } from "@dpg/planner";
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, cn, Icons, Label } from "@dpg/ui";
 import qrcode from "qrcode-generator";
-import { useId, useMemo, useState } from "react";
+import { type ReactNode, useId, useMemo, useState } from "react";
 import { Locked } from "./Locked";
 
 export type ExportKind = "trip-gpx" | "ics" | "plan-file" | "trip-book";
@@ -32,11 +33,38 @@ export const GROUPS: { title: string; test: (i: PlanItem) => boolean }[] = [
   { title: "Your decisions", test: (i) => i.kind === "call" },
   { title: "Places to stay", test: isNightLine },
   { title: "Water and food", test: (i) => i.id.startsWith("supply:") },
-  { title: "Ferries and transport", test: (i) => i.id.startsWith("ferry:") || i.id.startsWith("transport:") },
+  { title: "Ferries and transport", test: (i) => i.id.startsWith("ferry") || i.id.startsWith("transport:") },
   { title: "Getting there and back", test: (i) => i.id.startsWith("travel:") },
   { title: "Borders", test: (i) => i.id.startsWith("border:") },
   { title: "Check yourself: data we don't have", test: (i) => i.id.startsWith("data:") },
 ];
+
+/**
+ * What can wait for the road (D112, D113), day by day: the day before or that morning. The Go app will show these on
+ * the day itself; until then they're here and on the trip book's day pages.
+ */
+function OnTheWay({ items, plan, line }: { items: PlanItem[]; plan: PlanResult; line: (i: PlanItem, isDone: boolean) => ReactNode }) {
+  const days = [...new Set(items.map((i) => i.day))];
+  return (
+    <div className="grid gap-3 border-t pt-4">
+      <div className="grid gap-0.5">
+        <h3 className="text-base font-semibold">On the way</h3>
+        <p className="text-sm text-muted-foreground">
+          {plural(items.length, "thing")} that can wait for the road: the day before, or that morning.
+        </p>
+      </div>
+      {days.map((n) => {
+        const d = plan.days.find((x) => x.number === n);
+        return (
+          <div key={n ?? "trip"} className="grid gap-1">
+            <h4 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{d ? `Day ${d.number} · ${dayText(d.date)}` : "The whole trip"}</h4>
+            <ul>{items.filter((i) => i.day === n).map((i) => line(i, false))}</ul>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 /** What a done line says settled it. */
 const settledBy = (i: PlanItem) => (i.kind === "call" ? "Kept as it is" : (i.settled ?? "Done"));
@@ -90,7 +118,7 @@ export function BeforeYouGo({ plan, free, readOnly, isPrivate, done, onDone, onS
   if (free) {
     return (
       <Locked title="Before you go">
-        {plural(list.open.length, "thing")} to sort out. The list, the trip book, GPX and calendar files, sharing and sending the plan to your phone,
+        {plural(list.open.length, "thing")} to sort out before you go, {list.onTheWay.length} more on the way. The list, the trip book, GPX and calendar files, sharing and sending the plan to your phone,
         with a Trip Pass.
       </Locked>
     );
@@ -99,7 +127,8 @@ export function BeforeYouGo({ plan, free, readOnly, isPrivate, done, onDone, onS
   // One line: a tick for the checks the rider settles here; nights settle on their day card, calls in the walk-through.
   const line = (i: PlanItem, isDone: boolean) => {
     const id = `${base}-${i.id}`;
-    const ticks = i.kind === "todo" && !isNightLine(i);
+    // The food heads-up on the way (D112) is ticked here like a check.
+    const ticks = (i.kind === "todo" || i.kind === "headsup") && !isNightLine(i);
     return (
       <li key={i.id} className="flex items-start gap-2.5 border-b py-2.5 last:border-b-0">
         {ticks ? (
@@ -154,11 +183,10 @@ export function BeforeYouGo({ plan, free, readOnly, isPrivate, done, onDone, onS
       <Card>
         <CardHeader>
           <CardTitle className="text-lg font-semibold">To do</CardTitle>
-          {list.open.length > 0 && (
-            <CardDescription>
-              {plural(list.open.length, "thing")} left to sort out. Each line takes you to its day.
-            </CardDescription>
-          )}
+          <CardDescription>
+            {list.open.length > 0 && `${plural(list.open.length, "thing")} to sort out before you go. Each line takes you to its day. `}
+            {OPENING_REMINDER}
+          </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
           {list.open.length === 0 ? (
@@ -166,11 +194,12 @@ export function BeforeYouGo({ plan, free, readOnly, isPrivate, done, onDone, onS
               <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
                 <Icons.Check className="size-4" aria-hidden="true" />
               </span>
-              <span className="text-base font-semibold">Hooray! Everything is taken care of!</span>
+              <span className="text-base font-semibold">{list.onTheWay.length ? "Hooray! Everything before you go is taken care of!" : "Hooray! Everything is taken care of!"}</span>
             </div>
           ) : (
             groups(list.open, false)
           )}
+          {list.onTheWay.length > 0 && <OnTheWay items={list.onTheWay} plan={plan} line={line} />}
           {list.done.length > 0 && (
             <div className="grid gap-4">
               <div>

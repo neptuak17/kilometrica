@@ -3,7 +3,7 @@
  * ridden and are the rider's to cross.
  */
 import type { PlanCore } from "../plan";
-import { km } from "../text";
+import { day as dayText, km } from "../text";
 import { type Add, dayKm } from "./shared";
 
 export function gapItems(core: PlanCore, add: Add) {
@@ -16,21 +16,39 @@ export function gapItems(core: PlanCore, add: Add) {
       const lens = ferries.map((g) => g.km);
       const one = ferries.length === 1;
       const kms = at.length > 1 ? `${at.slice(0, -1).join(", ")} and ${at[at.length - 1]}` : `${at[0]}`;
+      const ids = ferries.map((g) => Math.round(g.atM)).join("+");
+      const where = one
+        ? `A ${km(lens[0]!)} km crossing at km ${kms} of the day`
+        : `Crossings at km ${kms} of the day (${km(Math.min(...lens))} to ${km(Math.max(...lens))} km)`;
+      // Whether it sails that day is for before the trip; its times can wait for the road (D112).
       add({
-        id: `ferry:${ferries.map((g) => Math.round(g.atM)).join("+")}`,
+        id: `ferry:${ids}`,
         kind: "todo",
         day: d.number,
         fromM: ferries[0]!.atM,
         toM: ferries[ferries.length - 1]!.atM,
-        title: one ? `Ferry on day ${d.number}: check its season and times` : `${ferries.length} ferries on day ${d.number}: check their seasons and times`,
-        short: one ? "Ferry: check times" : `${ferries.length} ferries: check times`,
-        why: one
-          ? `A ${km(lens[0]!)} km crossing at km ${kms} of the day; we have no timetables, so it isn't timed.`
-          : `Crossings at km ${kms} of the day (${km(Math.min(...lens))} to ${km(Math.max(...lens))} km); we have no timetables, so they aren't timed.`,
+        title: one ? `Ferry on day ${d.number}: check it sails on ${dayText(d.date)}` : `${ferries.length} ferries on day ${d.number}: check they sail on ${dayText(d.date)}`,
+        short: one ? "Ferry: check it sails" : `${ferries.length} ferries: check they sail`,
+        why: `${where}. Some ferries sail only in season, or not every day.`,
         rank: 38,
         topic: "prepare",
         evidence: { source: "OSM ferry route (effort.json gaps)" },
         handoffs: [],
+      });
+      add({
+        id: `ferry-times:${ids}`,
+        kind: "todo",
+        day: d.number,
+        fromM: ferries[0]!.atM,
+        toM: ferries[ferries.length - 1]!.atM,
+        title: one ? `Ferry on day ${d.number}: check the sailing times` : `${ferries.length} ferries on day ${d.number}: check the sailing times`,
+        short: "Ferry: check times",
+        why: `${where}; we have no timetables, so ${one ? "it isn't" : "they aren't"} timed.`,
+        rank: 37,
+        topic: "prepare",
+        evidence: { source: "OSM ferry route (effort.json gaps)" },
+        handoffs: [],
+        when: "way",
       });
     }
     for (const g of d.gaps) {
@@ -51,6 +69,7 @@ export function gapItems(core: PlanCore, add: Add) {
           topic: "prepare",
           evidence: { source: "network's published advice" },
           handoffs: [],
+          when: "way",
         });
       } else if (g.type === "missing" || g.type === "unclassified") {
         add({
