@@ -2,11 +2,21 @@
  * The plan document (11.6, `schemas/plan-v0.schema.json`): what a plan is, kept on the rider's device and carried by
  * share links and files. It holds the route and audit run it was made on, the rider's inputs, the nights and the
  * rider's choices; everything else is recomputed from the bundle.
+ *
+ * **The promise, from launch (D112):** every later version of the website and the app reads every version of the
+ * document since launch (version 0). A new version only adds fields, never renames one or changes what it means: when a
+ * field is added, `DOCUMENT_VERSION` goes up and `parseDocument` still reads the older versions, a missing field taking
+ * its default. A reader meeting a newer version than its own asks to be updated rather than guessing, since it would
+ * drop the fields it doesn't know. A rider's position or track never goes into a plan.
+ *
+ * `id` is the plan's identity: kept when a plan is kept from a link, so a plan sent to the phone and back is the same
+ * plan (D112). `updated` is when the plan last changed, not when it was last opened.
  */
 import type { PlanResult } from "./plan";
 import type { PlanChoices, PlanInputs, RouteRef } from "./types";
 
 export const DOCUMENT_KIND = "kilometrica-plan";
+/** Version 0 is the launch version (D112). */
 export const DOCUMENT_VERSION = 0;
 
 export interface PlanDocument {
@@ -31,7 +41,10 @@ export function newId(): string {
   return s;
 }
 
-export function toDocument(plan: PlanResult, meta: { id?: string; name?: string; created?: string; notes?: string } = {}): PlanDocument {
+export function toDocument(
+  plan: PlanResult,
+  meta: { id?: string; name?: string; created?: string; updated?: string; notes?: string } = {},
+): PlanDocument {
   const now = new Date().toISOString();
   const { nights: _nights, ...choices } = plan.choices;
   return {
@@ -40,7 +53,7 @@ export function toDocument(plan: PlanResult, meta: { id?: string; name?: string;
     id: meta.id ?? newId(),
     name: meta.name ?? plan.brief.title,
     created: meta.created ?? now,
-    updated: now,
+    updated: meta.updated ?? now,
     route: plan.route,
     inputs: plan.inputs,
     nights: plan.nights.map((n) => n.stop.id),
@@ -60,7 +73,8 @@ const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFin
 /** Checks a document read from a link or file; returns it, or what is wrong. */
 export function parseDocument(raw: unknown): PlanDocument | string {
   if (!isObj(raw) || raw.kind !== DOCUMENT_KIND) return "not a Kilometrica plan";
-  if (raw.version !== DOCUMENT_VERSION) return `unsupported plan version ${String(raw.version)}`;
+  if (!Number.isInteger(raw.version) || (raw.version as number) < 0) return `unsupported plan version ${String(raw.version)}`;
+  if ((raw.version as number) > DOCUMENT_VERSION) return "it comes from a newer version of Kilometrica, so reload the page or update the app";
   const r = raw.route;
   if (!isObj(r) || !isStr(r.network) || !isStr(r.ref) || !isStr(r.runId)) return "the plan has no route";
   const i = raw.inputs;

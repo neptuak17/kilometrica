@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@dpg/contracts": "*"
+    "@dpg/contracts": "*",
+    "fflate": "^0.8.4"
   },
   "devDependencies": {
     "vitest": "^5.0.4"

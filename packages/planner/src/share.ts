@@ -2,9 +2,18 @@
  * Share links without accounts (9.4, 11.6, D48): the plan travels in the link's fragment (after `#`), which browsers
  * never send to a server. The link is the plan; nothing is stored anywhere, and anyone holding it can read it.
  *
- * Two levels: the full plan (`#p=`), or the itinerary only (`#i=`: dates and nightly stops, for family and friends).
- * Pure TypeScript (no TextEncoder, btoa or compression APIs), so the same code runs in the app later.
+ * Two levels: the full plan (`#p1=`), or the itinerary only (`#i1=`: dates and nightly stops, for family and friends).
+ *
+ * **Link format 1, from launch (D112):** the document's JSON, as UTF-8, deflated (raw DEFLATE), in base64url. A month's
+ * plan with every night booked is about 1,400 characters, which fits a QR code. The digit is the link format; the
+ * document carries its own version inside. The promise: every later version of the website and the app reads every
+ * link made since launch (`share.golden.test.ts` holds some that must always open). A new link format gets a new digit,
+ * and format 1 stays readable. Format 0 (`#p=`, `#i=`: plain JSON) was the prototype's and is no longer read.
+ *
+ * No TextEncoder, btoa or compression APIs: the deflate is fflate (pure JavaScript, MIT), so the same code runs in the
+ * app later.
  */
+import { deflateSync, inflateSync } from "fflate";
 import { type PlanDocument, parseDocument } from "./document";
 import type { PlanResult } from "./plan";
 import { stopName } from "./text";
@@ -76,20 +85,11 @@ export function fromBase64Url(text: string): number[] | null {
   return out;
 }
 
-const encode = (value: unknown) => toBase64Url(utf8(JSON.stringify(value)));
-function decode(text: string): unknown {
-  const bytes = fromBase64Url(text);
-  if (!bytes) return null;
-  try {
-    return JSON.parse(fromUtf8(bytes));
-  } catch {
-    return null;
-  }
-}
+export const ITINERARY_VERSION = 0;
 
 export interface Itinerary {
   kind: "kilometrica-itinerary";
-  version: 0;
+  version: typeof ITINERARY_VERSION;
   name: string;
   days: { date: string; kind: "ride" | "rest"; from: string; to: string; km: number; stop: { name: string; lat: number; lon: number } | null }[];
 }
@@ -97,7 +97,7 @@ export interface Itinerary {
 export function itineraryOf(plan: PlanResult, name = plan.brief.title): Itinerary {
   return {
     kind: "kilometrica-itinerary",
-    version: 0,
+    version: ITINERARY_VERSION,
     name,
     days: plan.days.map((d) => ({
       date: d.date,
@@ -110,25 +110,57 @@ export function itineraryOf(plan: PlanResult, name = plan.brief.title): Itinerar
   };
 }
 
-/** The fragment for a share link: `p=` with the plan, or `i=` with the itinerary only. */
+/** The longest payload read (characters): far above any real plan, low enough that a crafted link can't inflate to much. */
+const MAX_PAYLOAD = 16_000;
+/** The most a payload may inflate to (bytes). */
+const MAX_JSON = 1_000_000;
+
+/** Link format 1 (D112): UTF-8 JSON, deflated, in base64url. */
+export function packLink(value: unknown): string {
+  return toBase64Url(Array.from(deflateSync(Uint8Array.from(utf8(JSON.stringify(value))), { level: 9 })));
+}
+
+export function unpackLink(text: string): unknown {
+  if (text.length > MAX_PAYLOAD) return null;
+  const bytes = fromBase64Url(text);
+  if (!bytes) return null;
+  try {
+    const json = inflateSync(Uint8Array.from(bytes));
+    if (json.length > MAX_JSON) return null;
+    return JSON.parse(fromUtf8(Array.from(json)));
+  } catch {
+    return null;
+  }
+}
+
+/** The fragment for a share link: `p1=` with the plan, or `i1=` with the itinerary only. */
 export function shareFragment(doc: PlanDocument | Itinerary): string {
-  return doc.kind === "kilometrica-plan" ? `p=${encode(doc)}` : `i=${encode(doc)}`;
+  return doc.kind === "kilometrica-plan" ? `p1=${packLink(doc)}` : `i1=${packLink(doc)}`;
 }
 
 export type Shared = { plan: PlanDocument } | { itinerary: Itinerary } | { error: string } | null;
 
+const NEWER = "it comes from a newer version of Kilometrica, so reload the page or update the app";
+
 /** Reads a link's fragment (with or without the leading `#`). Null when it carries nothing. */
 export function readFragment(fragment: string): Shared {
   const f = fragment.replace(/^#/, "");
-  const m = /^(p|i)=([A-Za-z0-9_-]+)$/.exec(f);
+  if (/^(p|i)=[A-Za-z0-9_-]+$/.test(f)) return { error: "it comes from Kilometrica's prototype, before launch, and isn't read any more" };
+  const m = /^(p|i)(\d+)=([A-Za-z0-9_-]+)$/.exec(f);
   if (!m) return null;
-  const value = decode(m[2]!);
+  if (m[2] !== "1") return Number(m[2]) > 1 ? { error: NEWER } : { error: "the link is damaged" };
+  const value = unpackLink(m[3]!);
   if (value === null) return { error: "the link is damaged" };
   if (m[1] === "p") {
     const doc = parseDocument(value);
     return typeof doc === "string" ? { error: doc } : { plan: doc };
   }
+  return parseItinerary(value);
+}
+
+function parseItinerary(value: unknown): Shared {
   const it = value as Itinerary;
   if (it?.kind !== "kilometrica-itinerary" || !Array.isArray(it.days)) return { error: "not a Kilometrica itinerary" };
+  if (typeof it.version !== "number" || it.version > ITINERARY_VERSION) return { error: NEWER };
   return { itinerary: it };
 }

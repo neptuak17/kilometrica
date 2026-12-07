@@ -5,7 +5,7 @@ import { TripAxis } from "./axis";
 import { carryChoices, carryStop } from "./carry";
 import { dayStory } from "./brief";
 import { planChanges } from "./changes";
-import { choicesOf, parseDocument, toDocument } from "./document";
+import { choicesOf, DOCUMENT_VERSION, parseDocument, toDocument } from "./document";
 import { calendarFile, dayGpx, tripGpx } from "./exports";
 import { dayWeather } from "./facts";
 import { bearing, type Geometry } from "./geometry";
@@ -29,7 +29,7 @@ import { makePlan, ownNightBeds } from "./plan";
 import { ridingDays, suggestedRest, suggestedRestDays } from "./rest";
 import { endOf, planTowns, startOf, withEnds } from "./ends";
 import { secondThoughts } from "./thoughts";
-import { fromUtf8, itineraryOf, readFragment, shareFragment, utf8 } from "./share";
+import { fromUtf8, ITINERARY_VERSION, itineraryOf, packLink, readFragment, shareFragment, unpackLink, utf8 } from "./share";
 import { bedsFor } from "./stages";
 import { addDays, clock, dayIndex, seasonDayIndex, sunTimes, weekday } from "./sun";
 import { usualWeather } from "./weather";
@@ -500,14 +500,44 @@ describe("plan document and share links", () => {
     const p = makePlan(d, inputs());
     const doc = toDocument(p, { name: "Lagoons → Arles" });
     const frag = shareFragment(doc);
-    expect(frag.startsWith("p=")).toBe(true);
+    expect(frag.startsWith("p1=")).toBe(true);
     const read = readFragment(`#${frag}`);
     expect(read && "plan" in read).toBe(true);
     const back = (read as { plan: typeof doc }).plan;
     expect(back.name).toBe("Lagoons → Arles");
     const again = makePlan(d, back.inputs, choicesOf(back));
     expect(again.nights.map((n) => n.stop.id)).toEqual(p.nights.map((n) => n.stop.id));
-    expect(frag.length).toBeLessThan(2500); // small enough for a QR code
+    expect(back.id).toBe(doc.id);
+    expect(back.updated).toBe(doc.updated);
+    expect(frag.length).toBeLessThan(1000); // compressed (D112): an easy QR code
+  });
+
+  it("keeps when the plan last changed, not when it was last turned into a document", () => {
+    const p = makePlan(data(), inputs());
+    expect(toDocument(p, { updated: "2027-10-03T09:12:00.000Z" }).updated).toBe("2027-10-03T09:12:00.000Z");
+  });
+
+  it("compresses a long plan enough for a QR code (D112)", () => {
+    const d = data();
+    const p = makePlan(d, inputs());
+    const doc = toDocument(p, { notes: "Ask the campsite about the late gate. ".repeat(20) });
+    const nights = Array.from({ length: 29 }, (_, i) => `stop-saintes-maries-de-la-mer-${i + 2}`);
+    const long = {
+      ...doc,
+      inputs: { ...doc.inputs, days: 30 },
+      nights,
+      choices: {
+        ...doc.choices,
+        locked: Object.fromEntries(nights.map((s, i) => [i, s])),
+        beds: Object.fromEntries(nights.map((_, i) => [i, `osm:n${1234567890 + i}`])),
+        booked: nights.map((_, i) => i),
+        bookedOn: Object.fromEntries(nights.map((_, i) => [i, `2027-10-${String((i % 28) + 1).padStart(2, "0")}`])),
+      },
+    };
+    const frag = shareFragment(long);
+    expect(frag.length).toBeLessThan(2000);
+    const read = readFragment(frag);
+    expect(read && "plan" in read && read.plan.nights).toEqual(nights);
   });
 
   it("shares an itinerary with dates and stops only", () => {
@@ -518,9 +548,30 @@ describe("plan document and share links", () => {
   });
 
   it("rejects damaged links and foreign documents", () => {
-    expect(readFragment("#p=!!!")).toBeNull();
-    expect(readFragment("#p=e30")).toEqual({ error: "not a Kilometrica plan" }); // "{}"
-    expect(parseDocument({ kind: "kilometrica-plan", version: 9 })).toMatch(/version/);
+    expect(readFragment("#p1=!!!")).toBeNull();
+    expect(readFragment("#plan=1")).toBeNull();
+    expect(readFragment(`#p1=${packLink({})}`)).toEqual({ error: "not a Kilometrica plan" });
+    expect(readFragment("#p1=e30")).toEqual({ error: "the link is damaged" }); // "{}" uncompressed
+    expect(readFragment(`#i1=${packLink({ kind: "kilometrica-itinerary" })}`)).toEqual({ error: "not a Kilometrica itinerary" });
+    expect(parseDocument({ kind: "kilometrica-plan", version: -1 })).toMatch(/version/);
+    expect(parseDocument({ kind: "kilometrica-plan", version: "0" })).toMatch(/version/);
+    expect(fromUtf8(utf8("Étang → Aigues-Mortes 🚲"))).toBe("Étang → Aigues-Mortes 🚲");
+  });
+
+  it("says when a link is from a newer Kilometrica, or from the prototype (D112)", () => {
+    const p = makePlan(data(), inputs());
+    const newer = { ...toDocument(p), version: DOCUMENT_VERSION + 1, ridden: "2027-10-16" };
+    expect(readFragment(`#p1=${packLink(newer)}`)).toEqual({ error: expect.stringMatching(/newer version/) });
+    expect(readFragment(`#i1=${packLink({ ...itineraryOf(p), version: ITINERARY_VERSION + 1 })}`)).toEqual({ error: expect.stringMatching(/newer version/) });
+    expect(readFragment("#p2=abc")).toEqual({ error: expect.stringMatching(/newer version/) });
+    expect(readFragment("#p0=abc")).toEqual({ error: "the link is damaged" });
+    expect(readFragment("#p=e30")).toEqual({ error: expect.stringMatching(/prototype/) });
+    expect(readFragment("#i=e30")).toEqual({ error: expect.stringMatching(/prototype/) });
+  });
+
+  it("refuses a payload too long to be a plan", () => {
+    expect(unpackLink("A".repeat(16_001))).toBeNull();
+    expect(readFragment(`#p1=${"A".repeat(16_001)}`)).toEqual({ error: "the link is damaged" });
     expect(fromUtf8(utf8("Étang → Aigues-Mortes 🚲"))).toBe("Étang → Aigues-Mortes 🚲");
   });
 });

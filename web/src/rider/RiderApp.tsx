@@ -5,7 +5,7 @@
  *
  *   /plan?route=<network>/<ref>&first=&last=&way=&days=&month=&level=…   a stretch from Dream (or any range)
  *   /plan?plan=<id>                                                      a plan kept in this browser
- *   /plan#p=…  /plan#i=…                                                 a shared plan or itinerary (read-only)
+ *   /plan#p1=…  /plan#i1=…                                               a shared plan or itinerary (read-only; D112)
  */
 import {
   applyAction,
@@ -77,6 +77,14 @@ import { latestRun, loadFull, loadRoute, runGone, type FullFiles, type RouteFile
 
 /** "17 November 2026": when an audit was made. */
 const auditDate = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+/** When a plan last changed, in this browser's time zone: "Mon 7 Dec, 14:35". */
+const changedAt = (iso: string) =>
+  new Date(iso).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+/** Which of two copies of a plan changed last (D112). */
+function newerOf(link: string | undefined, kept: string): string {
+  if (!link || link === kept) return "They're the same.";
+  return link > kept ? "This link is newer." : "Your copy is newer.";
+}
 import { DayCard } from "./DayCard";
 import { type Step, usePlanHistory } from "./history";
 import { PlanMap } from "./PlanMap";
@@ -102,6 +110,8 @@ interface Start {
   inputs: Partial<PlanInputs> & { first?: number; last?: number; month?: number | null };
   doc: PlanDocument | null;
   readOnly: boolean;
+  /** A shared plan this browser already keeps, by its id (D112): the rider replaces it, keeps both or just looks. */
+  kept?: PlanDocument;
 }
 
 function readStart(): { start: Start | null; itinerary: Itinerary | null; error: string | null } {
@@ -110,7 +120,8 @@ function readStart(): { start: Start | null; itinerary: Itinerary | null; error:
   if (shared && "itinerary" in shared) return { start: null, itinerary: shared.itinerary, error: null };
   if (shared && "plan" in shared) {
     const d = shared.plan;
-    return { start: { network: d.route.network, ref: d.route.ref, inputs: d.inputs, doc: d, readOnly: true }, itinerary: null, error: null };
+    const kept = savedPlans().find((p) => p.id === d.id);
+    return { start: { network: d.route.network, ref: d.route.ref, inputs: d.inputs, doc: d, readOnly: true, kept }, itinerary: null, error: null };
   }
   const q = new URLSearchParams(window.location.search);
   const id = q.get("plan");
@@ -244,7 +255,7 @@ function StartPage() {
                     {p.name}
                   </a>
                   <span className="text-xs text-muted-foreground">
-                    {dayText(p.inputs.startDate)} · {p.inputs.days} days · {p.route.name}
+                    {dayText(p.inputs.startDate)} · {p.inputs.days} days · {p.route.name} · changed {changedAt(p.updated)}
                   </span>
                 </div>
                 <Button
@@ -426,6 +437,8 @@ function PlanPage({ start }: { start: Start }) {
   const [datesConfirmed, setDatesConfirmed] = useState(Boolean(start.doc));
   const [meta, setMeta] = useState(() => ({ id: start.doc?.id ?? newId(), name: start.doc?.name ?? "", created: start.doc?.created, notes: start.doc?.notes ?? "" }));
   const [readOnly, setReadOnly] = useState(start.readOnly);
+  // "Just look" at a shared plan this browser already keeps (D112).
+  const [looking, setLooking] = useState(false);
   const [pass, setPass] = useState(readPass);
   const [full, setFull] = useState<FullFiles | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -533,7 +546,17 @@ function PlanPage({ start }: { start: Start }) {
     if (preview) return planChanges(plan, planFor(preview.state));
     return history.last ? planChanges(planFor(history.last.before), planFor(history.last.after)) : null;
   }, [plan, data, preview, history.last, planFor]);
-  const doc = useMemo(() => (plan ? toDocument(plan, { ...meta, name: meta.name || plan.brief.title }) : null), [plan, meta]);
+  // When the plan last changed (D112): kept from the document it opened with, and moved on only when what the document
+  // holds changes, so opening or sharing a plan doesn't make it look newer.
+  const stamp = useRef<{ key: string; updated: string } | null>(null);
+  const doc = useMemo(() => {
+    if (!plan) return null;
+    const d = toDocument(plan, { ...meta, name: meta.name || plan.brief.title });
+    const key = JSON.stringify({ ...d, id: "", created: "", updated: "" });
+    if (!stamp.current) stamp.current = { key, updated: start.doc?.updated ?? d.updated };
+    else if (stamp.current.key !== key) stamp.current = { key, updated: d.updated };
+    return { ...d, updated: stamp.current.updated };
+  }, [plan, meta, start.doc]);
   // A second thought about the change just made (D77): one at a time, until the rider answers or makes another change.
   const thought = useMemo(() => {
     if (!data || preview || !history.last || history.last.undone) return null;
@@ -762,23 +785,59 @@ function PlanPage({ start }: { start: Start }) {
       )}
 
       <main className="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 pt-7 pb-14 sm:px-8">
-        {readOnly && (
+        {readOnly && start.kept && !looking ? (
+          // The same plan, by its id, already kept here (D112): sent to the phone and back, or shared again.
           <Alert>
             <Icons.Share2 />
-            <AlertTitle>A shared plan, read-only</AlertTitle>
-            <AlertDescription>Keep a copy on this device to change it. Without a Trip Pass you see it as shared.</AlertDescription>
-            <AlertAction>
+            <AlertTitle>You already keep this plan in this browser</AlertTitle>
+            <AlertDescription>
+              This link was last changed {changedAt(start.doc?.updated ?? start.kept.updated)}, your copy {changedAt(start.kept.updated)}.{" "}
+              {newerOf(start.doc?.updated, start.kept.updated)}
+            </AlertDescription>
+            <div className="col-start-2 mt-2 flex flex-wrap gap-2">
+              <Button size="sm" onPress={() => setReadOnly(false)}>
+                Replace your copy
+              </Button>
               <Button
                 size="sm"
+                variant="outline"
                 onPress={() => {
                   setMeta((m) => ({ ...m, id: newId() }));
                   setReadOnly(false);
                 }}
               >
-                Keep a copy
+                Keep both
               </Button>
+              <Button size="sm" variant="ghost" onPress={() => setLooking(true)}>
+                Just look
+              </Button>
+            </div>
+          </Alert>
+        ) : readOnly && start.kept ? (
+          <Alert>
+            <Icons.Share2 />
+            <AlertTitle>A shared plan, read-only</AlertTitle>
+            <AlertDescription>Your own copy stays as it was.</AlertDescription>
+            <AlertAction>
+              <LinkButton href={`/plan?plan=${start.kept.id}`} size="sm" variant="outline">
+                Open your copy
+              </LinkButton>
             </AlertAction>
           </Alert>
+        ) : (
+          readOnly && (
+            <Alert>
+              <Icons.Share2 />
+              <AlertTitle>A shared plan, read-only</AlertTitle>
+              <AlertDescription>Keep a copy on this device to change it. Without a Trip Pass you see it as shared.</AlertDescription>
+              <AlertAction>
+                {/* The copy keeps the plan's id (D112), so a plan sent to the phone and back stays one plan. */}
+                <Button size="sm" onPress={() => setReadOnly(false)}>
+                  Keep a copy
+                </Button>
+              </AlertAction>
+            </Alert>
+          )
         )}
         {newer && (
           <Alert>
