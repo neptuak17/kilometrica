@@ -73,7 +73,7 @@ const EXPORTS: { kind: ExportKind; title: string; what: string; action: string }
   { kind: "trip-gpx", title: "Starter GPX for the whole trip", what: "Gaps marked at both ends, for your own route tool to finish. Each day has its own GPX on its card.", action: "GPX" },
   { kind: "ics", title: "Calendar file", what: "One all-day event per day, with the night's stop.", action: "Calendar" },
   { kind: "trip-book", title: "Trip book", what: "The brief and a page per day, to print or save as a PDF for when there's no signal.", action: "Trip book" },
-  { kind: "plan-file", title: "Plan file", what: "To keep a copy, or open the plan on another computer.", action: "Plan file" },
+  { kind: "plan-file", title: "Plan file", what: "A copy to keep. Open it again from the Plan page, here or on another device.", action: "Plan file" },
 ];
 
 export function Qr({ text, className = "size-40 rounded-xl p-1.5" }: { text: string; className?: string }) {
@@ -255,14 +255,14 @@ export function BeforeYouGo({ plan, free, readOnly, isPrivate, done, onDone, onS
       <Card>
         <CardHeader>
           <CardTitle className="text-lg font-semibold">Share, and send to your phone</CardTitle>
-          {!isPrivate && <CardDescription>Read-only links. The link holds the plan itself; nothing is stored on our side.</CardDescription>}
+          <CardDescription>
+            {isPrivate
+              ? "Your own route stays private, so there are no links to share with others."
+              : "Read-only links. The link holds the plan itself; nothing is stored on our side."}
+          </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-3">
-          {isPrivate ? (
-            <p className="text-muted-foreground">
-              This plan is on your own route, which stays private: share it as a plan file. Whoever opens it also needs your route file.
-            </p>
-          ) : (
+          {!isPrivate && (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span>The full plan: riding partners can keep their own copy.</span>
@@ -272,25 +272,27 @@ export function BeforeYouGo({ plan, free, readOnly, isPrivate, done, onDone, onS
                 <span>Where I'll be: dates and nightly stops only.</span>
                 <Copy text={links.itinerary} label="Copy the link" />
               </div>
-              <div className="grid gap-3 rounded-2xl bg-muted px-4 py-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold">Send to my phone</span>
-                  <Button variant="outline" size="sm" onPress={() => setQr(!qr)}>
-                    {qr ? "Hide the QR code" : "Show a QR code"}
-                  </Button>
-                </div>
-                {qr && (
-                  <div className="flex flex-wrap items-center gap-4">
-                    <Qr text={links.full} />
-                    <p className="max-w-xs text-muted-foreground">
-                      Scan it with your phone's camera. The plan opens in your phone's browser, with no account. In this prototype the link points to
-                      this computer.
-                    </p>
-                  </div>
-                )}
-              </div>
             </>
           )}
+          <div className="grid gap-3 rounded-2xl bg-muted px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-semibold">Send to my phone</span>
+              <Button variant="outline" size="sm" onPress={() => setQr(!qr)}>
+                {qr ? "Hide the QR code" : "Show a QR code"}
+              </Button>
+            </div>
+            {qr && (
+              <div className="flex flex-wrap items-center gap-4">
+                <Qr text={links.full} />
+                <p className="max-w-xs text-muted-foreground">
+                  {/* A rider's own route on their own phone (D115, 188): the prototype's laptop sends the route. */}
+                  {isPrivate && "For your own phone only: your route stays private. "}
+                  Scan it with your phone's camera. The plan opens in your phone's browser, with no account. In this prototype the link points to this
+                  computer{isPrivate ? ", which sends your route to your phone" : ""}.
+                </p>
+              </div>
+            )}
+          </div>
         </CardContent>
       </Card>
     </section>

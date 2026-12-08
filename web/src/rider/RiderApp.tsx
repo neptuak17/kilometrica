@@ -26,6 +26,7 @@ import {
   newId,
   numberList,
   optionOutcome,
+  parseDocument,
   type PlanAction,
   planChanges,
   plural,
@@ -57,6 +58,7 @@ import {
   AlertTitle,
   Button,
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
@@ -210,9 +212,53 @@ function Page({ header, children, wide = true }: { header?: ReactNode; children:
 
 // --- start page ---------------------------------------------------------------------------------------------
 
+/**
+ * Open a plan file (D115): it opens as its link would, by the same steps (D112), so a plan already kept here offers
+ * Replace your copy, Keep both or Just look. The link stays in this browser: what follows # is never sent anywhere.
+ * Returns why the file can't be opened, or null once the plan is opening.
+ */
+async function openPlanFile(file: File): Promise<string | null> {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(await file.text());
+  } catch {
+    raw = null;
+  }
+  const d = parseDocument(raw);
+  if (typeof d === "string") return d === "not a Kilometrica plan" ? "it isn't a Kilometrica plan file" : d;
+  window.history.pushState(null, "", `/plan#${shareFragment(d)}`);
+  window.location.reload();
+  return null;
+}
+
+function OpenPlanFile({ onError }: { onError: (e: string | null) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <Button variant="outline" size="sm" onPress={() => input.current?.click()}>
+        Open a plan file
+      </Button>
+      <input
+        ref={input}
+        type="file"
+        accept=".json,application/json"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          if (f) void openPlanFile(f).then(onError);
+        }}
+      />
+    </>
+  );
+}
+
 function StartPage() {
   const routes = useRouteList();
   const [plans, setPlans] = useState(savedPlans);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const opener = <OpenPlanFile onError={setFileError} />;
+  const fileProblem = fileError && <p className="text-destructive">This file can't be opened: {fileError}.</p>;
   return (
     <Page wide={false}>
       <div className="grid gap-1.5">
@@ -243,10 +289,21 @@ function StartPage() {
           </Card>
         ))}
       </div>
+      {plans.length === 0 && (
+        <div className="grid gap-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-muted-foreground">Kept a plan as a file?</span>
+            {opener}
+          </div>
+          {fileProblem}
+        </div>
+      )}
       {plans.length > 0 && (
         <Card>
           <CardHeader>
             <CardTitle className="text-lg font-semibold">Plans kept in this browser</CardTitle>
+            <CardAction>{opener}</CardAction>
+            {fileProblem}
           </CardHeader>
           <CardContent className="grid">
             {plans.map((p) => (
