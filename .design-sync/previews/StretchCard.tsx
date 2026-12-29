@@ -1,4 +1,4 @@
-import { StretchCard } from '@dpg/ui';
+import { Icons, StretchCard } from '@dpg/ui';
 
 export const Result = () => (
   <div className="max-w-md">
@@ -45,5 +45,37 @@ export const OwnPick = () => (
       checks={[]}
       planHref="#plan"
     />
+  </div>
+);
+
+/** What goes in the card comes under the checks: here, what there is to read about the stretch, one line until opened. */
+export const WithReading = () => (
+  <div className="max-w-md">
+    <StretchCard
+      rank={1}
+      name="Mavromati → Astakos"
+      facts="7 days: 6 riding, 1 rest · 299 km · 50 km a day · ↑ 442 m a day · Easy-moderate"
+      when="Best in April: best-time 82 of 100"
+      why={[]}
+      watch={['211 km on busy roads', 'a steep 2 km at 6%']}
+      checks={['No climate data for part of this stretch.']}
+      planHref="#plan"
+      onCompare={() => {}}
+    >
+      <details open className="text-sm">
+        <summary className="flex cursor-pointer items-center gap-2 font-medium text-primary">
+          <Icons.TextAlignStart className="size-4 shrink-0" aria-hidden />
+          1 trip report
+          <Icons.ChevronDown className="size-3.5 shrink-0" aria-hidden />
+        </summary>
+        <div className="mt-3 flex flex-col gap-1">
+          <a href="#report" className="font-semibold text-primary underline underline-offset-2">
+            Seven days from Igoumenitsa to Patras
+          </a>
+          <span className="text-xs text-muted-foreground">Trip report · Swissbiking · ridden May 2024</span>
+          <span>Distance and climbing for every day, on e-bikes, and honest about trucks, rough tarmac and the few EV8 signs.</span>
+        </div>
+      </details>
+    </StretchCard>
   </div>
 );
