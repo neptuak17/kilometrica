@@ -1,6 +1,6 @@
 # EuroVelo 8: photos and "Read and watch" entries for Dream
 
-Chosen by the owner on 2026-12-29 from a private trial page (D116). Nothing is built yet: this is the content the first build starts from. Kilometres are along our EV8 line, from Cádiz; ranges come from the start and end towns and are approximate.
+Chosen by the owner on 2026-12-29 from a private trial page (D116); R18 and R19 were added the same day (question 201). R15–R17 were the three dropped. Nothing is built yet: this is the content the first build starts from. Kilometres are along our EV8 line, from Cádiz; ranges come from the start and end towns and are approximate.
 
 ## Photos
 
@@ -22,7 +22,7 @@ All from Unsplash, free under the [Unsplash licence](https://unsplash.com/licens
 
 ## Read and watch
 
-**Not checked yet:** the videos were chosen from their titles, descriptions and lengths, and nobody has watched them. The handbook (R14) hasn't been opened; its line comes from EuroVelo's own article about it. The other pages were opened and read, R10 and R11 in full.
+**Not checked yet:** the videos were chosen from their titles, descriptions and lengths, and nobody has watched them. The handbook (R14) hasn't been opened; its line comes from EuroVelo's own article about it. The other pages were opened and read, R10, R11, R18 and R19 in full.
 
 | # | Entry | Kind | By | Language | Date | km |
 |---|---|---|---|---|---|---|
@@ -40,14 +40,30 @@ All from Unsplash, free under the [Unsplash licence](https://unsplash.com/licens
 | R12 | [Türkiye's EuroVelo 8](https://www.adventurecycling.org/blog/eurovelo8-bicycle-route-sustainable-travel/) | Magazine article | Alex Crevar, Adventure Cycling | English | January 2026 | 6,232–6,686 |
 | R13 | [Slave to the rhythm](https://en.eurovelo.com/news/2023-02-07_slave-to-the-rhythm-reflections-on-bike-touring-and-the-eurovelo-8) | Essay | Sidsel Birk Hjuler | English | February 2023 | Whole route, parts skipped |
 | R14 | [EuroVelo 8 handbook](https://pro.eurovelo.com/download/document/EuroVelo8%20handbook%20(2024).pdf) | Official guide, PDF, 30 MB | EuroVelo | English | 2024 | Whole route |
+| R18 | [The Road to Athens](https://glensbikeblog.substack.com/p/chapter-8-the-road-to-athens) | Trip report | Glen Goodnough | English | Ridden November 2024 | 5,972–6,189 |
+| R19 | [Cycling Cyprus, part 3](https://glensbikeblog.substack.com/p/chapter-11-part-3-cycling-cyprus) | Trip report | Glen Goodnough | English | Ridden December 2024 to January 2025 | 6,859–7,127, ridden the other way |
 
 **Dropped by the owner:** Epic Road Rides' Venice to Corfu (mostly off EV8), Cycling Europe's 2013 diary index, and The One Good Road's Croatia video (2017).
 
-**Proposed, not yet approved** (question 201), both by Glen Goodnough, English, found in his blog's archive after the trial page:
+**About R19:** it was added on condition that it held up when read in full. It does for the riding, but it isn't written as an EV8 ride: he visits the same towns and doesn't say which roads he took over the hills. About half covers Famagusta, Varosha and the island's division, with firm political opinions, so its line says so.
 
-| # | Entry | Date | km |
-|---|---|---|---|
-| R18 | [The Road to Athens](https://glensbikeblog.substack.com/p/chapter-8-the-road-to-athens): Patras to Athens along the Gulf of Corinth, mostly on EV8, with the two ferries by Salamina | Ridden November 2024 | 5,972–6,189 |
-| R19 | [Cycling Cyprus, part 3](https://glensbikeblog.substack.com/p/chapter-11-part-3-cycling-cyprus): Polis, Paphos, Limassol and Larnaca. Skimmed, not read in full. Not written as an EV8 ride, and much of it is about the island's history and division | Ridden December 2024 to January 2025 | 6,859–7,107, ridden the other way |
+### Our line for each entry
 
-**Gaps:** nothing specific for Barcelona to the French border (R4 comes near, as far as Girona) or Menton to Venice. Patras to Athens and most of Cyprus too, unless R18 and R19 are approved.
+- **R1:** Two friends ride from Cádiz to Barcelona, on everything from separate bike lanes to rough gravel and highway.
+- **R2:** A local’s weekend rides from Cádiz towards Facinas, with real distances and how to get a bike on a Spanish bus.
+- **R3:** Cabo de Gata by bike: empty desert, hidden coves and spaghetti-western country.
+- **R4:** Bikepacking from Lyon to the Mediterranean, then along the French coast into Spain.
+- **R5:** A couple take a month over Argelès to Nice, one stage a day plus every side loop, and are frank about the hard Camargue day.
+- **R6:** All of the French section in 15 stages, each with its distance, and where to take the train.
+- **R7:** One rider films the ride down the Adriatic stage by stage, including the Llogara Pass. Pick the day you’re wondering about.
+- **R8:** Trieste to Umag along EuroVelo 8, mostly on cycle lanes, then back on an old railway line.
+- **R9:** A one-minute taste of the Croatian coast, islands and the Velebit mountains.
+- **R10:** Distance and climbing for every day, on e-bikes, and honest about trucks, rough tarmac and the few EV8 signs.
+- **R11:** The same coast in the off-season: light traffic, closed-up towns, and how they got through a tunnel that bans bikes.
+- **R12:** Bergama to Ephesus by quiet roads, ancient ruins and a ferry across the bay at İzmir.
+- **R13:** What months on the road feel like, from Athens to Lisbon.
+- **R14:** The official overview of the whole route, with maps, safety tips and a mini dictionary for each country.
+- **R18:** Quiet roads and gravel along the Gulf of Corinth, hills after Corinth, then two ferries by way of Salamina. Ends with getting the bikes boxed for a flight, and why they left them indoors in Athens.
+- **R19:** Western and southern Cyprus in mild winter weather: a mountain ride to Paphos that was one of the best days of the trip, a frightening main road into town, then long seaside bike paths. The second half is about the divided island.
+
+**Gaps:** nothing specific for Barcelona to the French border (R4 comes near, as far as Girona), Menton to Venice, or eastern Cyprus (Nicosia to Larnaca by Ayia Napa).
