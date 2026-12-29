@@ -160,7 +160,7 @@ export function RouteMediaSection({ media, placed }: { media: RouteMedia; placed
       {placed.whole.length > 0 && <ReadingList wide title={<h3 className="text-base font-semibold">About the whole route</h3>} entries={placed.whole} />}
       {along.length > 0 && (
         <div className="flex flex-col gap-2">
-          <ReadingList wide title={<h3 className="text-base font-semibold">Along the way, west to east</h3>} entries={along} />
+          <ReadingList wide title={<h3 className="text-base font-semibold">Along the way, {media.runs}</h3>} entries={along} />
           {placed.along.length > firstOf(placed.along, media.firstReading).length && (
             <Button variant="outline" size="sm" className="w-fit" onPress={() => setAllReading(!allReading)}>
               {allReading ? "Show fewer" : `Show all ${placed.along.length}`}

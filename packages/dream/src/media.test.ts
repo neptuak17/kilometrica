@@ -1,5 +1,6 @@
 import type { Geometry } from "@dpg/planner";
 import { describe, expect, it } from "vitest";
+import ev15 from "./media/eurovelo-ev15.json";
 import ev8 from "./media/eurovelo-ev8.json";
 import { type Entry, entryFacts, firstOf, leadPhoto, mediaFor, mediaLine, type Photo, photoPlace, photoUrl, placeMedia, placeOn, type RouteMedia, type Spot, stillThere, stretchMedia } from "./media";
 
@@ -26,7 +27,7 @@ const entry = (id: string, from?: number, to?: number, over: Partial<Entry> = {}
   ...(from !== undefined && to !== undefined ? { covers: "A to B", from: at(from), to: at(to) } : {}),
   ...over,
 });
-const media = (photos: Photo[], reading: Entry[]): RouteMedia => ({ route: "eurovelo/x", lead: "a", firstPhotos: [], firstReading: [], photos, reading });
+const media = (photos: Photo[], reading: Entry[]): RouteMedia => ({ route: "eurovelo/x", runs: "west to east", lead: "a", firstPhotos: [], firstReading: [], photos, reading });
 const placed = (photos: Photo[], reading: Entry[]) => placeMedia(media(photos, reading), straight);
 const ids = (xs: { id: string }[]) => xs.map((x) => x.id);
 
@@ -133,19 +134,26 @@ describe("what's gone", () => {
   });
 });
 
-describe("EuroVelo 8's list", () => {
-  const m = mediaFor("eurovelo/EV8")!;
+const LISTS = [
+  { name: "EuroVelo 8", id: "eurovelo/ev8", list: ev8, photos: 11, reading: 16, lead: "Perast, Montenegro", runs: "west to east" },
+  { name: "EuroVelo 15", id: "eurovelo/ev15", list: ev15, photos: 15, reading: 16, lead: "Bacharach, Germany", runs: "from the Alps to the sea" },
+];
 
-  it("holds the owner's 11 photos and 16 entries, each complete", () => {
-    expect(ev8.photos).toHaveLength(11);
-    expect(ev8.reading).toHaveLength(16);
-    expect(new Set(ids([...ev8.photos, ...ev8.reading])).size).toBe(27);
-    for (const p of ev8.photos) {
+describe.each(LISTS)("$name's list", ({ id, list, photos, reading, lead, runs }) => {
+  const m = mediaFor(id)!;
+
+  it("holds its photos and entries, each complete", () => {
+    expect(m.route).toBe(id);
+    expect(m.runs).toBe(runs);
+    expect(list.photos).toHaveLength(photos);
+    expect(list.reading).toHaveLength(reading);
+    expect(new Set(ids([...list.photos, ...list.reading])).size).toBe(photos + reading);
+    for (const p of list.photos) {
       expect(p.source).toMatch(/^https:\/\/unsplash\.com\/photos\//);
       expect([p.place, p.alt, p.by].every(Boolean)).toBe(true);
       expect(p.id).toMatch(/^[a-z0-9-]+$/);
     }
-    for (const e of ev8.reading) {
+    for (const e of list.reading as Entry[]) {
       expect(["report", "video", "series", "article", "guide", "essay"]).toContain(e.kind);
       expect(e.url).toMatch(/^https:\/\//);
       expect([e.title, e.by, e.line].every(Boolean)).toBe(true);
@@ -154,21 +162,29 @@ describe("EuroVelo 8's list", () => {
     }
   });
 
-  it("names only photos and entries it has", () => {
-    expect(leadPhoto(m)?.place).toBe("Perast, Montenegro");
+  it("names only photos and entries it has, and first the ones along the route", () => {
+    expect(leadPhoto(m)?.place).toBe(lead);
     expect(m.firstPhotos).toHaveLength(5);
     expect(m.firstReading).toHaveLength(4);
-    for (const id of m.firstPhotos) expect(ids(ev8.photos)).toContain(id);
-    for (const id of m.firstReading) expect(ids(ev8.reading)).toContain(id);
+    for (const p of m.firstPhotos) expect(ids(list.photos)).toContain(p);
+    for (const e of m.firstReading) expect(ids((list.reading as Entry[]).filter((x) => x.from))).toContain(e);
   });
 
-  it("has nothing for a route whose list isn't chosen, or a rider's own", () => {
-    expect(mediaFor("eurovelo/ev15")).toBeNull();
+  it("lists photos in the order the route runs", () => {
+    const kms = list.photos.map((p) => p.at.km);
+    expect(kms).toEqual([...kms].sort((a, b) => a - b));
+  });
+});
+
+describe("a route's list", () => {
+  it("is missing where none is chosen, as on a rider's own route", () => {
+    expect(mediaFor("eurovelo/ev6")).toBeNull();
     expect(mediaFor("user/u0123456789")).toBeNull();
   });
 
   it("serves photos from our own copies", () => {
-    expect(photoUrl("eurovelo/EV8", leadPhoto(m)!)).toBe("/v1/routes/eurovelo/ev8/photos/perast.jpg");
-    expect(photoUrl("eurovelo/ev8", leadPhoto(m)!, "small")).toBe("/v1/routes/eurovelo/ev8/photos/perast-640.jpg");
+    const lead = leadPhoto(mediaFor("eurovelo/EV8")!)!;
+    expect(photoUrl("eurovelo/EV8", lead)).toBe("/v1/routes/eurovelo/ev8/photos/perast.jpg");
+    expect(photoUrl("eurovelo/ev8", lead, "small")).toBe("/v1/routes/eurovelo/ev8/photos/perast-640.jpg");
   });
 });

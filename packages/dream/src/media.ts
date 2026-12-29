@@ -5,6 +5,7 @@
  */
 import type { Geometry } from "@dpg/planner";
 import { and } from "./ask";
+import ev15 from "./media/eurovelo-ev15.json";
 import ev8 from "./media/eurovelo-ev8.json";
 
 /** A place on the route: where it is, and its km when it was listed, to tell two passes of the route apart. */
@@ -61,6 +62,8 @@ export interface Entry {
 export interface RouteMedia {
   /** "eurovelo/ev8" */
   route: string;
+  /** The way the route runs, over the entries along it: "west to east". */
+  runs: string;
   /** The photo on the route's card and beside its description. */
   lead: string;
   /** What the route page shows before "Show all". */
@@ -80,7 +83,7 @@ export interface PlacedEntry extends Entry {
   toM: number;
 }
 
-/** A route's list with its photos and entries on the route's line, west to east. */
+/** A route's list with its photos and entries on the route's line, in the order the route runs. */
 export interface PlacedMedia {
   photos: PlacedPhoto[];
   /** About one part of the route. */
@@ -96,7 +99,7 @@ export interface StretchMedia {
   whole: Entry[];
 }
 
-const ROUTES: Record<string, RouteMedia> = { "eurovelo/ev8": ev8 as RouteMedia };
+const ROUTES: Record<string, RouteMedia> = { "eurovelo/ev8": ev8 as RouteMedia, "eurovelo/ev15": ev15 as RouteMedia };
 
 /** The entries whose page is still there, each with the parts that are. */
 export const stillThere = (reading: Entry[]): Entry[] =>

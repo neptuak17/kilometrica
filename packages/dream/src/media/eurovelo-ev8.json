@@ -1,5 +1,6 @@
 {
   "route": "eurovelo/ev8",
+  "runs": "west to east",
   "lead": "perast",
   "firstPhotos": ["cabo-de-gata", "beziers", "chioggia", "piran", "parga"],
   "firstReading": ["R1", "R2", "R7", "R11"],

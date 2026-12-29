@@ -1,0 +1,373 @@
+{
+  "route": "eurovelo/ev15",
+  "runs": "from the Alps to the sea",
+  "lead": "bacharach",
+  "firstPhotos": ["ruinaulta", "rhine-falls", "strasbourg", "cologne", "kinderdijk"],
+  "firstReading": ["R9", "R11", "R14", "R16"],
+  "photos": [
+    {
+      "id": "ruinaulta",
+      "place": "Rhine Gorge (Ruinaulta), Switzerland",
+      "alt": "Red train curving along the pale river through a wooded gorge",
+      "at": { "lon": 9.31632, "lat": 46.805714, "km": 74 },
+      "by": "Himmel S",
+      "source": "https://unsplash.com/photos/NtrsqiH8kP0",
+      "licence": "Unsplash",
+      "width": 1100,
+      "height": 1467,
+      "focus": "50% 45%"
+    },
+    {
+      "id": "werdenberg",
+      "place": "Werdenberg, Switzerland",
+      "alt": "White castle above old wooden houses, reflected in a small lake",
+      "at": { "lon": 9.470859, "lat": 47.16554, "km": 146 },
+      "by": "Gor Davtyan",
+      "source": "https://unsplash.com/photos/wuOGrn4ASFU",
+      "licence": "Unsplash",
+      "width": 1100,
+      "height": 733
+    },
+    {
+      "id": "rorschach",
+      "place": "Rorschach on Lake Constance, Switzerland",
+      "alt": "Old wooden bathhouse on stilts over the lake at dusk",
+      "at": { "lon": 9.491681, "lat": 47.478883, "km": 215 },
+      "by": "Sigg Sebastian",
+      "source": "https://unsplash.com/photos/0_KPFfAoylI",
+      "licence": "Unsplash",
+      "width": 1100,
+      "height": 550
+    },
+    {
+      "id": "stein-am-rhein",
+      "place": "Stein am Rhein, Switzerland",
+      "alt": "Painted house fronts with wooden bay windows",
+      "at": { "lon": 8.857956, "lat": 47.655819, "km": 279 },
+      "by": "Denisa Trif",
+      "source": "https://unsplash.com/photos/FRZsHxIE9Ls",
+      "licence": "Unsplash",
+      "width": 1100,
+      "height": 825
+    },
+    {
+      "id": "rhine-falls",
+      "place": "The Rhine Falls, Switzerland",
+      "alt": "White water pouring around a rock, a castle on the cliff behind",
+      "at": { "lon": 8.61558, "lat": 47.677951, "km": 304 },
+      "by": "Michaela Böhm",
+      "source": "https://unsplash.com/photos/MhvqemfxdFc",
+      "licence": "Unsplash",
+      "width": 1100,
+      "height": 825
+    },
+    {
+      "id": "strasbourg",
+      "place": "Strasbourg, France",
+      "alt": "Half-timbered houses around a canal",
+      "at": { "lon": 7.741511, "lat": 48.581114, "km": 556 },
+      "by": "Lucile Noiriel",
+      "source": "https://unsplash.com/photos/Cq4BqP4IYN4",
+      "licence": "Unsplash",
+      "width": 1100,
+      "height": 732
+    },
+    {
+      "id": "speyer",
+      "place": "Speyer, Germany",
+      "alt": "The cathedral’s sandstone front at the end of a street",
+      "at": { "lon": 8.441217, "lat": 49.317277, "km": 693 },
+      "by": "J M Fisher",
+      "source": "https://unsplash.com/photos/yRsOMb0s78k",
+      "licence": "Unsplash",
+      "width": 1100,
+      "height": 1467,
+      "focus": "50% 40%"
+    },
+    {
+      "id": "bacharach",
+      "place": "Bacharach, Germany",
+      "alt": "Church tower, ruined chapel and slate roofs of Bacharach, with the Rhine between green hills behind",
+      "at": { "lon": 7.768114, "lat": 50.060418, "km": 852 },
+      "by": "Illia Panasenko",
+      "source": "https://unsplash.com/photos/htaIJb7QVTM",
+      "licence": "Unsplash",
+      "width": 1600,
+      "height": 2134,
+      "focus": "50% 47%"
+    },
+    {
+      "id": "koblenz",
+      "place": "Koblenz, Germany",
+      "alt": "Wide bend of the Rhine around the town, from above",
+      "at": { "lon": 7.588996, "lat": 50.356943, "km": 902 },
+      "by": "Maxime Vandenberge",
+      "source": "https://unsplash.com/photos/9wUQEBf03D0",
+      "licence": "Unsplash",
+      "width": 1100,
+      "height": 733
+    },
+    {
+      "id": "cologne",
+      "place": "Cologne, Germany",
+      "alt": "Railway bridge arches leading to the cathedral’s twin spires",
+      "at": { "lon": 6.960279, "lat": 50.937531, "km": 1010 },
+      "by": "J M Fisher",
+      "source": "https://unsplash.com/photos/HSOBgIs9JGU",
+      "licence": "Unsplash",
+      "width": 1100,
+      "height": 736
+    },
+    {
+      "id": "dusseldorf",
+      "place": "Düsseldorf, Germany",
+      "alt": "Harbour with the Rhine Tower under a big cloudy sky",
+      "at": { "lon": 6.782455, "lat": 51.223041, "km": 1071 },
+      "by": "Julia Taubitz",
+      "source": "https://unsplash.com/photos/f1uteFAquEI",
+      "licence": "Unsplash",
+      "width": 1100,
+      "height": 733
+    },
+    {
+      "id": "wijk",
+      "place": "Wijk bij Duurstede, Netherlands",
+      "alt": "Brick windmill standing over a street of white houses",
+      "at": { "lon": 5.33845, "lat": 51.9756, "km": 1289 },
+      "by": "Maurice Smeets",
+      "source": "https://unsplash.com/photos/gOsyWT9GcDo",
+      "licence": "Unsplash",
+      "width": 1100,
+      "height": 1467,
+      "focus": "50% 40%"
+    },
+    {
+      "id": "kinderdijk",
+      "place": "Kinderdijk, Netherlands",
+      "alt": "Woman cycling past reeds and a windmill",
+      "at": { "lon": 4.633092, "lat": 51.883744, "km": 1409 },
+      "by": "Bernardo Lorena Ponte",
+      "source": "https://unsplash.com/photos/FPF6-zyDwdE",
+      "licence": "Unsplash",
+      "width": 1100,
+      "height": 1510,
+      "focus": "50% 70%"
+    },
+    {
+      "id": "rotterdam",
+      "place": "Rotterdam, Netherlands",
+      "alt": "White Erasmus Bridge in front of tall buildings",
+      "at": { "lon": 4.4777326, "lat": 51.9244201, "km": 1425 },
+      "by": "Micheile Henderson",
+      "source": "https://unsplash.com/photos/fJXvxovQ2Bg",
+      "licence": "Unsplash",
+      "width": 1100,
+      "height": 733
+    },
+    {
+      "id": "hoek",
+      "place": "Hook of Holland, Netherlands",
+      "alt": "Low sun over the North Sea beach",
+      "at": { "lon": 4.1145197, "lat": 51.9920431, "km": 1463 },
+      "by": "Maarten Scheer",
+      "source": "https://unsplash.com/photos/zapvGePxoCc",
+      "licence": "Unsplash",
+      "width": 1100,
+      "height": 619
+    }
+  ],
+  "reading": [
+    {
+      "id": "R5",
+      "kind": "guide",
+      "what": "Official guide",
+      "title": "The complete guide to cycling EuroVelo 15",
+      "url": "https://en.eurovelo.com/news/2026-04-23_the-complete-guide-to-cycling-eurovelo-15-what-you-need-to-know-before-you-go",
+      "by": "EuroVelo",
+      "when": "published April 2026",
+      "line": "What to see in each country and the best months to go, with a warning about gaps in the path on the east bank of the Rhine Gorge."
+    },
+    {
+      "id": "R1",
+      "kind": "series",
+      "what": "Video series, one per day",
+      "title": "Rhine Ride, EuroVelo 15, Andermatt to Hoek of Holland",
+      "url": "https://www.youtube.com/playlist?list=PLUmiPRR7zCWkBSoXN--gHbXRS9sXzicw6",
+      "by": "Vanderpyl Ventures",
+      "when": "published May and June 2026",
+      "line": "Nineteen days from the Oberalp Pass to the sea, one video a day. Pick the day you’re wondering about."
+    },
+    {
+      "id": "R2",
+      "kind": "report",
+      "what": "Trip report, one entry per day",
+      "title": "Pedalling for a Purpose",
+      "url": "https://www.cycleblaze.com/journals/elbe/",
+      "by": "Fulton Smith",
+      "when": "ridden August and September 2022",
+      "line": "A solo rider from Australia keeps a diary for 25 days: gravel and hills at the start, broken spokes in Germany, forest paths after Arnhem."
+    },
+    {
+      "id": "R3",
+      "kind": "report",
+      "title": "Great Rides: Down the Rhine",
+      "url": "https://www.cyclinguk.org/cycle-magazine/great-rides-down-rhine",
+      "by": "Sophie Gordon, Cycling UK",
+      "when": "ridden 2019",
+      "line": "Two friends with tents ride about 100 km a day to the sea, past vineyards, castles and one enormous chemical plant."
+    },
+    {
+      "id": "R4",
+      "kind": "report",
+      "title": "Cycling the Rhine from Source to Sea… to London",
+      "url": "https://www.muchbetteradventures.com/magazine/cycling-the-rhine-from-source-to-sea-to-london-a-photo-story/",
+      "by": "Emily Woodhouse, Much Better Adventures",
+      "when": "published September 2019",
+      "line": "Storms, heat, a snapped tent pole and a Dutch headwind, told with good humour. Frank about the industrial stretches."
+    },
+    {
+      "id": "R6",
+      "kind": "video",
+      "what": "Promotional video, 2 minutes",
+      "title": "A cycling holiday for everyone",
+      "url": "https://www.youtube.com/watch?v=mKUnV9vT1bo",
+      "by": "EuroVelo",
+      "when": "published December 2023",
+      "line": "A family rides the whole route, from Switzerland to the Netherlands."
+    },
+    {
+      "id": "R7",
+      "kind": "guide",
+      "what": "Official guide",
+      "title": "Rhine Route",
+      "url": "https://schweizmobil.ch/en/cycling-in-switzerland/route-2",
+      "by": "SwitzerlandMobility",
+      "line": "The Swiss part in nine stages, each with its distance and climbing.",
+      "covers": "Andermatt to Basel",
+      "from": { "lon": 8.5949, "lat": 46.6371, "km": 0 },
+      "to": { "lon": 7.5932, "lat": 47.591, "km": 428 }
+    },
+    {
+      "id": "R8",
+      "kind": "article",
+      "title": "Between mountains and lakes, along canals and cathedrals",
+      "url": "https://en.eurovelo.com/news/2019-08-26_florence-s-insider-tips-eurovelo-15-rhine-cycle-route-between-mountains-and-lakes-along-canals-and-cathedrals",
+      "by": "Florence Grégoire, EuroVelo",
+      "when": "ridden summer 2019",
+      "line": "Andermatt to the end of Alsace: the climbs to expect, good towns to stay in, and where to pack lunch because villages are scarce.",
+      "covers": "Andermatt to Lauterbourg",
+      "from": { "lon": 8.5949, "lat": 46.6371, "km": 0 },
+      "to": { "lon": 8.2303, "lat": 48.9682, "km": 630 }
+    },
+    {
+      "id": "R9",
+      "kind": "video",
+      "what": "Video, 17 minutes",
+      "title": "Rhine River Bikepacking, episode 1: Oberalp to Chur",
+      "url": "https://www.youtube.com/watch?v=57TZxen6wFk",
+      "by": "Living Life on the Road",
+      "when": "published April 2025",
+      "line": "The first day down from the source of the Rhine: 87 km to Chur on gravel bikes, with a trailer.",
+      "covers": "The Oberalp Pass to Chur",
+      "from": { "lon": 8.6711, "lat": 46.659, "km": 11 },
+      "to": { "lon": 9.5054, "lat": 46.8544, "km": 97 }
+    },
+    {
+      "id": "R10",
+      "kind": "video",
+      "what": "Video, 19 minutes",
+      "title": "Rhine River Bikepacking, episode 4: Swiss German Borderlands",
+      "url": "https://www.youtube.com/watch?v=ZPaDKUhMAdk",
+      "by": "Living Life on the Road",
+      "when": "published June 2025",
+      "line": "Konstanz to Basel by the Rhine Falls and the small towns on both banks, filmed so you can see the riding.",
+      "covers": "Konstanz to Basel",
+      "from": { "lon": 9.1691, "lat": 47.6557, "km": 252 },
+      "to": { "lon": 7.5932, "lat": 47.591, "km": 428 }
+    },
+    {
+      "id": "R12",
+      "kind": "video",
+      "what": "Three videos, 32 to 41 minutes each",
+      "title": "North Sea to Adriatic Cycle Tour, episode 2",
+      "url": "https://www.youtube.com/watch?v=HZLIfOOtCLY",
+      "more": [
+        {
+          "label": "Episode 3",
+          "url": "https://www.youtube.com/watch?v=H7-V_6Oav2E"
+        },
+        {
+          "label": "Episode 4",
+          "url": "https://www.youtube.com/watch?v=_1QZmaFO9Js"
+        }
+      ],
+      "by": "Daphne Irwin",
+      "when": "ridden 2022",
+      "line": "Up the Rhine from the Dutch border to Lake Constance, with the campsites they hunted for on the way.",
+      "covers": "Stein am Rhein to the Dutch border",
+      "from": { "lon": 8.8593, "lat": 47.6595, "km": 280 },
+      "to": { "lon": 6.0607, "lat": 51.8611, "km": 1201 }
+    },
+    {
+      "id": "R11",
+      "kind": "guide",
+      "what": "Official guide",
+      "title": "The Rhine Cycle Route in Alsace",
+      "url": "https://en.francevelotourisme.com/cycle-route/eurovelo-15-the-rhine-cycle-route-in-alsace",
+      "by": "France Vélo Tourisme",
+      "line": "The French part in four almost flat stages, mostly on cycle paths beside a canal, and how to get there by train.",
+      "covers": "Basel to Lauterbourg",
+      "from": { "lon": 7.5932, "lat": 47.591, "km": 428 },
+      "to": { "lon": 8.2303, "lat": 48.9682, "km": 630 }
+    },
+    {
+      "id": "R14",
+      "kind": "report",
+      "title": "900 km in 6 days",
+      "url": "https://en.eurovelo.com/news/2025-07-29_900km-in-6-days-an-almost-endurance-cycling-adventure-on-eurovelo-15-rhine-cycle-route",
+      "by": "Julian D. Herzel",
+      "when": "ridden June 2024",
+      "line": "Southern Germany to the North Sea with a tent and a bus to catch, on days of up to 235 km.",
+      "covers": "Mannheim to Hook of Holland",
+      "from": { "lon": 8.4443, "lat": 49.4448, "km": 714 },
+      "to": { "lon": 4.1073, "lat": 51.986, "km": 1463 }
+    },
+    {
+      "id": "R13",
+      "kind": "video",
+      "what": "Video, 30 minutes",
+      "title": "Bicycle Touring The Rhine Gorge",
+      "url": "https://www.youtube.com/watch?v=qsff9c4UM2g",
+      "by": "Roland & Julianna",
+      "when": "published March 2026",
+      "line": "From Koblenz up the gorge in warm weather, past castles and vineyards, on safe paths beside a busy road.",
+      "covers": "The Rhine Gorge",
+      "from": { "lon": 7.8986, "lat": 49.9694, "km": 837 },
+      "to": { "lon": 7.6013, "lat": 50.352, "km": 901 }
+    },
+    {
+      "id": "R15",
+      "kind": "article",
+      "title": "All this time, the river flows: the Rhine in NRW",
+      "url": "https://en.eurovelo.com/news/2019-09-17_ernst-s-insider-tips-all-this-time-the-river-flows-the-rhine-in-nrw",
+      "by": "Ernst Fahrenkrug, EuroVelo",
+      "when": "ridden summer 2019",
+      "line": "Bonn, Cologne and Düsseldorf taken slowly: beer gardens, which bank to choose, and storks north of Wesel.",
+      "covers": "Bonn to the Dutch border",
+      "from": { "lon": 7.2065, "lat": 50.6492, "km": 959 },
+      "to": { "lon": 6.0607, "lat": 51.8611, "km": 1201 }
+    },
+    {
+      "id": "R16",
+      "kind": "article",
+      "title": "Cycling through the Rhine delta",
+      "url": "https://en.eurovelo.com/news/2019-11-06_olek-s-eurovelo-insider-tips-cycling-through-the-rhine-delta",
+      "by": "Aleksander Buczyński, EuroVelo",
+      "when": "ridden summer 2019",
+      "line": "Tips for the Dutch part: orchards, a tiny ferry with short hours, and cycling under the river in Rotterdam.",
+      "covers": "The Dutch border to Hook of Holland",
+      "from": { "lon": 6.0607, "lat": 51.8611, "km": 1201 },
+      "to": { "lon": 4.1073, "lat": 51.986, "km": 1463 }
+    }
+  ]
+}
