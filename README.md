@@ -36,7 +36,7 @@ Route audits and Dream–Plan–Go trip support for long-distance cycle routes, 
 | `api/` | TypeScript HTTP API (Hono). Runs on Windows Node now, Cloudflare Workers later |
 | `web/` | Prototype viewer (Vite + React + MapLibre) |
 | `packages/contracts/` | TypeScript types generated from `schemas/` |
-| `packages/dream/` | The Dream matchmaker (TypeScript), shared by the viewer and later the app |
+| `packages/dream/` | The Dream matchmaker and each route's photos and reading list (TypeScript), shared by the viewer and later the app |
 | `packages/ui/` | The UI kit `@dpg/ui` (D53): shadcn/ui on React Aria with Kilometrica's preset and tokens; `npm run build -w @dpg/ui` builds what Claude Design syncs |
 | `packages/planner/` | Plan (TypeScript, pure): pace model, stage planner, plan items, plan actions and what changed, plan document, share links, exports |
 | `schemas/` | JSON Schema of the bundle format (generated from the engine's models) |
@@ -87,6 +87,7 @@ One command registers the file as a private route (`user/<id>`; the id comes fro
 | `npm run typecheck` | TypeScript checks for all workspaces |
 | `npm run engine:lint` | ruff |
 | `npm run contracts` | Re-export the JSON Schema and regenerate `packages/contracts` after changing engine models |
+| `npm run links` | Check that the pages and videos Dream links to are still there, and hide those that are gone (also the last step of `audit:ev8`) |
 | `npm run valhalla:status` / `valhalla:down` | Check or stop the routing service |
 | `npm run audit:file -- <file.gpx>` / `npm run forget -- <id>` | Audit a route file of your own as a private route / delete it |
 

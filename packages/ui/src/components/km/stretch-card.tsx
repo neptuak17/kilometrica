@@ -1,10 +1,11 @@
 /**
  * A stretch in Dream (11.7), in the new UI kit (D53): its number, name and facts, why it fits, what to watch, what to
- * check yourself, and "Plan this". Unknowns are shown as unknown (D37).
+ * check yourself, and "Plan this". Unknowns are shown as unknown (D37). `children` go under the checks: what there is
+ * to see and read about the stretch (D116).
  */
 import { ArrowRight, Check, CircleHelp, TriangleAlert } from "lucide-react"
 import { cn } from "cn"
-import { useId } from "react"
+import { type ReactNode, useId } from "react"
 
 import { Badge } from "@dpg/ui/components/ui/badge"
 import { LinkButton } from "@dpg/ui/components/ui/button"
@@ -25,9 +26,10 @@ export interface StretchCardProps {
   planHref?: string
   onPick?: () => void
   onCompare?: (on: boolean) => void
+  children?: ReactNode
 }
 
-export function StretchCard({ rank, name, facts, when, why, watch, checks, chosen, comparing, planHref, onPick, onCompare }: StretchCardProps) {
+export function StretchCard({ rank, name, facts, when, why, watch, checks, chosen, comparing, planHref, onPick, onCompare, children }: StretchCardProps) {
   const compareId = useId()
   return (
     <Card className={cn("gap-3", chosen && "ring-2 ring-route-chosen")}>
@@ -75,6 +77,7 @@ export function StretchCard({ rank, name, facts, when, why, watch, checks, chose
             </ul>
           </details>
         )}
+        {children}
       </CardContent>
       <CardFooter className="justify-between">
         {onCompare ? (

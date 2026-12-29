@@ -15,7 +15,7 @@
     "fetch:ev8": "wsl -d Ubuntu-24.04 -- bash scripts/dpg fetch eurovelo EV8",
     "ingest:ev8": "wsl -d Ubuntu-24.04 -- bash scripts/dpg ingest eurovelo EV8",
     "osm:ev8": "wsl -d Ubuntu-24.04 -- bash scripts/dpg osm-prepare eurovelo EV8",
-    "audit:ev8": "wsl -d Ubuntu-24.04 -- bash scripts/dpg audit eurovelo EV8",
+    "audit:ev8": "wsl -d Ubuntu-24.04 -- bash scripts/dpg audit eurovelo EV8 && npm run links",
     "audit:file": "wsl -d Ubuntu-24.04 -- bash scripts/audit-file",
     "forget": "wsl -d Ubuntu-24.04 -- bash scripts/forget",
     "valhalla:up": "wsl -d Ubuntu-24.04 -- bash scripts/valhalla up eurovelo ev8",
@@ -31,6 +31,7 @@
     "design-system:setup": "npm ci --prefix .ds-sync",
     "site:dev": "npm run dev -w @dpg/site",
     "site:build": "npm run build -w @dpg/site",
+    "links": "tsx scripts/check-links.mts",
     "walkthrough": "tsx scripts/walkthrough/record.mts"
   },
   "devDependencies": {

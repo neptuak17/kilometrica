@@ -37,12 +37,16 @@ export interface BundleStore {
   currentRun(network: string, ref: string): Promise<string | null>;
   /** Raw text of one bundle file, or null if missing. */
   readFile(network: string, ref: string, runId: string, file: BundleFile): Promise<string | null>;
+  /** One of the copies we keep of a published route's photos (D116), or null if missing. */
+  readPhoto(network: string, ref: string, name: string): Promise<Uint8Array<ArrayBuffer> | null>;
 }
 
-async function readOrNull(path: string): Promise<string | null> {
+const readOrNull = async (path: string): Promise<string | null> => (await bytesOrNull(path))?.toString("utf-8") ?? null;
+
+async function bytesOrNull(path: string) {
   for (let attempt = 0; ; attempt++) {
     try {
-      return await readFile(path, "utf-8");
+      return await readFile(path);
     } catch (err) {
       const code = (err as NodeJS.ErrnoException).code;
       if (code === "ENOENT") return null;
@@ -68,11 +72,14 @@ export const PRIVATE_DIR = "private";
 
 export class FsBundleStore implements BundleStore {
   private readonly root: string;
+  /** Beside the bundles rather than in them: a new audit leaves the photos alone (D116). */
+  private readonly photos: string;
   /** A route's privacy is its folder, which never changes. */
   private readonly privacy = new Map<string, boolean>();
 
   constructor(dataDir: string) {
     this.root = join(dataDir, "bundles");
+    this.photos = join(dataDir, "photos");
   }
 
   /** The route's folder: public bundles under bundles/<network>/<ref>, private ones under bundles/private/. */
@@ -115,6 +122,10 @@ export class FsBundleStore implements BundleStore {
   async readFile(network: string, ref: string, runId: string, file: BundleFile) {
     const route = await this.locate(network, ref);
     return route === null ? null : readOrNull(join(route.dir, runId, BUNDLE_FILES[file]));
+  }
+
+  async readPhoto(network: string, ref: string, name: string) {
+    return bytesOrNull(join(this.photos, network, ref, name));
   }
 }
 

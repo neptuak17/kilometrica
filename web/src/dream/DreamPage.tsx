@@ -4,10 +4,24 @@
  * starts from an example or the chips; stretches appear once their level and days are known (nothing is assumed).
  * Every stretch that fits is counted, the best three are shown, two can be compared, and any stretch can be picked by
  * hand. "Plan this" opens Plan. Everything comes from the route's free files (D35); the audit viewer's Dream tab stays,
- * for us (D43). The question lives in the address, so a search can be shared or reopened.
+ * for us (D43). The question lives in the address, so a search can be shared or reopened. Published routes with a
+ * hand-picked list also show photos and what to read and watch (D116).
  */
 import type { DreamSection } from "@dpg/contracts";
-import { bothTowns, daysNote, type DreamRoute, nightsNote, planLink, routeDescription, stretchesFor, type StretchResult } from "@dpg/dream";
+import {
+  bothTowns,
+  daysNote,
+  type DreamRoute,
+  leadPhoto,
+  mediaFor,
+  nightsNote,
+  placeMedia,
+  planLink,
+  routeDescription,
+  stretchesFor,
+  stretchMedia,
+  type StretchResult,
+} from "@dpg/dream";
 import { km } from "@dpg/planner";
 import {
   Button,
@@ -51,6 +65,7 @@ import {
 import { type ChipId, Chips } from "./Chips";
 import { DreamMap, type MapStretch } from "./DreamMap";
 import { Glance } from "./Glance";
+import { CardPhoto, PhotoFigure, RouteMediaSection, StretchFold } from "./Media";
 
 const SHOWN = 3;
 const MORE = 5;
@@ -242,6 +257,9 @@ function DreamRoute({ route }: { route: string }) {
     () => (files ? { id: route, name: files.manifest.route.name, dream: files.dream, daily: files.daily, userPlaces: files.userPlaces, own: files.manifest.visibility === "private", stops: files.stops, overview: files.manifest.summary.overview } : null),
     [files, route],
   );
+  // Photos and reading, where a list is chosen for the route (D116).
+  const media = useMemo(() => mediaFor(route), [route]);
+  const placed = useMemo(() => (media && files ? placeMedia(media, files.geometry) : null), [media, files]);
   // A rider's own file is the trip (D76); until the rider sets their days, the nights it marks set them (D70, D78).
   const ownRoute = !!dr?.own;
   // Every stretch that fits is counted; the list shows the best few.
@@ -277,6 +295,7 @@ function DreamRoute({ route }: { route: string }) {
     );
 
   const routeName = files.manifest.route.name;
+  const lead = media && leadPhoto(media);
   const levels = files.dream.levels;
   const titles = Object.fromEntries(files.dream.themes.map((t) => [t.id, t.title]));
   const total = sections.reduce((s, x) => s + x.length_m, 0);
@@ -342,14 +361,17 @@ function DreamRoute({ route }: { route: string }) {
 
   return (
     <Page routeName={routeName}>
-      <div className="flex flex-col gap-1.5">
-        <h1 className="text-3xl font-bold tracking-tight text-balance">{asked ? `Find your stretch of ${routeName}` : routeName}</h1>
-        <p className="text-base tabular-nums">
-          {whole(total / 1000)} km · {sections.length} daily sections · {countries} {countries === 1 ? "country" : "countries"}
-        </p>
-        {!asked && files.manifest.summary.overview && (
-          <p className="mt-1.5 max-w-[820px] text-base text-pretty text-muted-foreground">{routeDescription(files.manifest.summary.overview).join(" ")}</p>
-        )}
+      <div className="flex flex-col gap-x-10 gap-y-4 lg:flex-row lg:items-start lg:justify-between">
+        <div className="flex max-w-[820px] min-w-0 flex-1 flex-col gap-1.5">
+          <h1 className="text-3xl font-bold tracking-tight text-balance">{asked ? `Find your stretch of ${routeName}` : routeName}</h1>
+          <p className="text-base tabular-nums">
+            {whole(total / 1000)} km · {sections.length} daily sections · {countries} {countries === 1 ? "country" : "countries"}
+          </p>
+          {!asked && files.manifest.summary.overview && (
+            <p className="mt-1.5 text-base text-pretty text-muted-foreground">{routeDescription(files.manifest.summary.overview).join(" ")}</p>
+          )}
+        </div>
+        {!asked && lead && <PhotoFigure route={route} photo={lead} eager sizes="(min-width: 1024px) 590px, 100vw" ratio="aspect-video" className="lg:w-[46%] lg:max-w-[620px] lg:shrink-0" />}
       </div>
 
       <div className="flex flex-col gap-2.5">
@@ -398,7 +420,9 @@ function DreamRoute({ route }: { route: string }) {
                 planHref={planOf(r)}
                 onPick={() => setPicked(picked === keyOf(r) ? null : keyOf(r))}
                 onCompare={() => toggleCompare(r)}
-              />
+              >
+                {placed && <StretchFold route={route} media={stretchMedia(placed, span(r).fromM, span(r).toM, r.way)} />}
+              </StretchCard>
             ))}
             {(results.length > shown.length || shown.length > SHOWN) && (
               <div className="flex flex-wrap gap-2">
@@ -490,6 +514,7 @@ function DreamRoute({ route }: { route: string }) {
           )}
         </section>
       </div>
+      {!asked && media && placed && <RouteMediaSection media={media} placed={placed} />}
       {footnote}
     </Page>
   );
@@ -507,31 +532,37 @@ function DreamStart() {
         <p className="text-base text-muted-foreground">Pick a route; we'll find the stretches that suit you, when and which way.</p>
       </div>
       <div className="grid max-w-5xl gap-3 sm:grid-cols-2">
-        {routes.map((r) => (
-          <Card key={r.route.id} size="sm">
-            <CardHeader>
-              <CardTitle className="font-semibold">{r.route.name}</CardTitle>
-              <CardDescription>
-                {km(r.summary.ride_length_m / 1000)} km{r.route.network === "user" ? " · your own route" : ""}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-1 flex-col gap-4">
-              {r.summary.overview && <p className="text-pretty">{routeDescription(r.summary.overview).join(" ")}</p>}
-              <div className="mt-auto flex flex-wrap items-center gap-2">
-                <LinkButton href={`/dream?route=${r.route.network}/${r.route.ref.toLowerCase()}`} size="sm">
-                  Choose
-                  <Icons.ArrowRight data-icon="inline-end" />
-                </LinkButton>
-                {r.route.network !== "user" && r.route.official_url && (
-                  <LinkButton href={r.route.official_url} target="_blank" rel="noreferrer noopener" variant="outline" size="sm">
-                    Official page
-                    <Icons.ExternalLink data-icon="inline-end" />
+        {routes.map((r) => {
+          const id = `${r.route.network}/${r.route.ref.toLowerCase()}`;
+          const media = mediaFor(id);
+          const lead = media && leadPhoto(media);
+          return (
+            <Card key={r.route.id} size="sm">
+              {lead && <CardPhoto route={id} photo={lead} />}
+              <CardHeader>
+                <CardTitle className="font-semibold">{r.route.name}</CardTitle>
+                <CardDescription>
+                  {km(r.summary.ride_length_m / 1000)} km{r.route.network === "user" ? " · your own route" : ""}
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-1 flex-col gap-4">
+                {r.summary.overview && <p className="text-pretty">{routeDescription(r.summary.overview).join(" ")}</p>}
+                <div className="mt-auto flex flex-wrap items-center gap-2">
+                  <LinkButton href={`/dream?route=${id}`} size="sm">
+                    Choose
+                    <Icons.ArrowRight data-icon="inline-end" />
                   </LinkButton>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+                  {r.route.network !== "user" && r.route.official_url && (
+                    <LinkButton href={r.route.official_url} target="_blank" rel="noreferrer noopener" variant="outline" size="sm">
+                      Official page
+                      <Icons.ExternalLink data-icon="inline-end" />
+                    </LinkButton>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
     </Page>
   );

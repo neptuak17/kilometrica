@@ -1,10 +1,10 @@
 # EuroVelo 8: photos and "Read and watch" entries for Dream
 
-Chosen by the owner on 2026-12-29 from a private trial page (D116); R18 and R19 were added the same day (question 201). R15–R17 were the three dropped. Nothing is built yet: this is the content the first build starts from. Kilometres are along our EV8 line, from Cádiz; ranges come from the start and end towns and are approximate.
+Chosen by the owner on 2026-12-29 from a private trial page (D116); R18 and R19 were added the same day (question 201). R15–R17 were the three dropped. Built into Dream the same day: the app reads `packages/dream/src/media/eurovelo-ev8.json`, so change an entry there, and here to match. Kilometres are along our EV8 line, from Cádiz; ranges come from the start and end towns and are approximate.
 
 ## Photos
 
-All from Unsplash, free under the [Unsplash licence](https://unsplash.com/license): commercial use and our own copies allowed, credit appreciated but not required. We credit every photo anyway. The distance from the route was measured from the photo's own map position.
+All from Unsplash, free under the [Unsplash licence](https://unsplash.com/license): commercial use and our own copies allowed, credit appreciated but not required. We credit every photo anyway. Our copies are in the data folder, `photos/eurovelo/ev8/`, not in this repository: `<id>.jpg` at up to 1,600 pixels wide and `<id>-640.jpg` at 640, both JPEG at quality 80. The ids are in the app's list. The distance from the route was measured from the photo's own map position.
 
 | # | Place | Near km | From the route | Photographer | Photo |
 |---|---|---|---|---|---|

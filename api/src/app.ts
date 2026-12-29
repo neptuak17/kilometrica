@@ -6,6 +6,7 @@ import { PlacesCache, filterPlaces, parsePlaceQuery } from "./places";
 import { type BundleFile, type BundleStore, PRIVATE_DIR, readManifest } from "./store";
 
 const NAME = /^[a-z0-9-]{1,32}$/;
+const PHOTO = /^[a-z0-9-]{1,64}\.jpg$/;
 const RUN_ID = /^\d{8}T\d{6}Z_[0-9a-f]{10}$/;
 
 const CONTENT_TYPES: Record<BundleFile, string> = {
@@ -116,6 +117,15 @@ export function createApp(store: BundleStore) {
     return c.json(filterPlaces(file, query), 200, {
       "cache-control": c.req.query("run") ? `${scope}, max-age=31536000, immutable` : `${scope}, no-cache`,
     });
+  });
+
+  // The copies we keep of a published route's photos (D116); they don't belong to a run.
+  app.get("/v1/routes/:network/:ref/photos/:name", async (c) => {
+    const { network, ref, name } = c.req.param();
+    if (!NAME.test(network) || !NAME.test(ref) || network === PRIVATE_DIR || !PHOTO.test(name)) return c.json({ error: "invalid photo" }, 400);
+    const body = await store.readPhoto(network, ref, name);
+    if (body === null) return c.json({ error: "photo not found" }, 404);
+    return c.body(body, 200, { "content-type": "image/jpeg", "cache-control": "public, max-age=86400" });
   });
 
   return app;

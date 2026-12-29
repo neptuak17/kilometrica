@@ -58,6 +58,9 @@ beforeAll(() => {
   writeFileSync(join(routeDir, RUN, "places.json"), JSON.stringify(places));
   writeFileSync(join(routeDir, RUN, "stops.json"), JSON.stringify({ season_year: 2027, reach_m: 2500, stops: [] }));
 
+  mkdirSync(join(dataDir, "photos", "eurovelo", "ev8"), { recursive: true });
+  writeFileSync(join(dataDir, "photos", "eurovelo", "ev8", "perast-640.jpg"), Buffer.from([0xff, 0xd8, 0xff, 0x00, 0x80]));
+
   // A rider's own route: stored apart, never listed (D25)
   const own = join(dataDir, "bundles", "private", "user", "u0123456789");
   mkdirSync(join(own, RUN), { recursive: true });
@@ -160,6 +163,17 @@ describe("api v1", () => {
     expect((await app().request("/v1/routes/eurovelo/ev8/places?month=13")).status).toBe(400);
     expect((await app().request("/v1/routes/eurovelo/ev8/places?from_km=-1")).status).toBe(400);
     expect((await app().request("/v1/routes/eurovelo/ev8/places?service=DROP;")).status).toBe(400);
+  });
+
+  it("serves a published route's photos byte for byte (D116)", async () => {
+    const res = await app().request("/v1/routes/eurovelo/ev8/photos/perast-640.jpg", { headers: { "accept-encoding": "gzip" } });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("image/jpeg");
+    expect(res.headers.get("content-encoding")).toBeNull();
+    expect([...new Uint8Array(await res.arrayBuffer())]).toEqual([0xff, 0xd8, 0xff, 0x00, 0x80]);
+    expect((await app().request("/v1/routes/eurovelo/ev8/photos/parga.jpg")).status).toBe(404);
+    expect((await app().request("/v1/routes/eurovelo/ev8/photos/..%2F..%2Fcurrent.json")).status).toBe(400);
+    expect((await app().request("/v1/routes/eurovelo/ev8/photos/perast.png")).status).toBe(400);
   });
 
   it("serves a specific run as immutable", async () => {
