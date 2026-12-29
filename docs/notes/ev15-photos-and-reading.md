@@ -1,6 +1,6 @@
 # EuroVelo 15: photos and "Read and watch" entries for Dream
 
-Found by Claude on 2026-12-29 and shown to the owner on a private trial page (https://claude.ai/artifact/6xn7fcxDHCk21N98SKej5P), the way EV8's were chosen (D116). The owner asked to see them on Dream's own pages, so the proposed set is built in: all 15 photos and R1–R16. **The owner hasn't kept or dropped each one yet.** The app reads `packages/dream/src/media/eurovelo-ev15.json`, so change an entry there, and here to match. Kilometres are along our EV15 line, from Andermatt; ranges come from the start and end towns and are approximate.
+Chosen by the owner on 2026-12-29 (D116): all 15 photos and R1–R16, first shown on a private trial page (https://claude.ai/artifact/6xn7fcxDHCk21N98SKej5P), then kept after they were built into Dream's own pages. R17–R20 were left out. The app reads `packages/dream/src/media/eurovelo-ev15.json`, so change an entry there, and here to match. Kilometres are along our EV15 line, from Andermatt; ranges come from the start and end towns and are approximate.
 
 ## Photos
 
@@ -51,7 +51,7 @@ All from Unsplash, free under the [Unsplash licence](https://unsplash.com/licens
 
 All are in English. Our line for each is in the app's list.
 
-**Proposed to leave out,** numbered as on the trial page:
+**Left out,** numbered as on the trial page:
 
 - R17: [Cycling upriver to the Alps](https://www.cyclinguk.org/cycle-magazine/travellers-tales-cycling-upriver-alps), the whole route uphill, but very short.
 - R18: [EuroVelo's EV15 handbook](https://eurovelo.com/download/document/Welcome%20to%20the%20Rhine%20Cycle%20Route!.pdf), from 2019, which calls the route 1,233 km long.
