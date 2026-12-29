@@ -168,19 +168,15 @@ export function RouteMediaSection({ media, placed }: { media: RouteMedia; placed
           )}
         </div>
       )}
-      <p className="text-xs text-muted-foreground">
-        These open other people's sites and videos. We chose them; we don't run them.
-        {CONTACT && (
-          <>
-            {" "}
-            Is this yours, or is something wrong?{" "}
-            <a href={`mailto:${CONTACT}`} className={link}>
-              Write to us
-            </a>
-            .
-          </>
-        )}
-      </p>
+      {CONTACT && (
+        <p className="text-xs text-muted-foreground">
+          Is this yours, or is something wrong?{" "}
+          <a href={`mailto:${CONTACT}`} className={link}>
+            Write to us
+          </a>
+          .
+        </p>
+      )}
     </section>
   );
 }

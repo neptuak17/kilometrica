@@ -326,6 +326,37 @@ function DreamRoute({ route }: { route: string }) {
       onChange={change}
     />
   );
+  const startFrom = (q: Partial<Ask>) => {
+    window.scrollTo({ top: 0 });
+    change({ ...EMPTY, month: a.month, ...q });
+  };
+  // Beside the calendar, under the map; where the route has photos and reading, below those (the owner, 2026-12-29).
+  const exampleTrips = (
+    <section aria-labelledby="examples-title" className="flex flex-col gap-3.5">
+      <h2 id="examples-title" className={cn("font-semibold", media ? "text-xl" : "text-lg")}>
+        Start from an example trip
+      </h2>
+      <div className={cn("grid gap-3 sm:grid-cols-2", media && "lg:grid-cols-3 xl:grid-cols-5")}>
+        {examples.map((e) => (
+          <Card key={e.title} size="sm">
+            <CardHeader>
+              <CardTitle className="font-semibold">{e.title}</CardTitle>
+              <CardDescription>{e.sub}</CardDescription>
+            </CardHeader>
+            <CardContent className="mt-auto">
+              <Button variant="outline" size="sm" onPress={() => startFrom(e.q)}>
+                Start from this
+              </Button>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+      <Button variant="ghost" size="sm" className="w-fit" onPress={pickTowns}>
+        <Icons.MapPin data-icon="inline-start" />
+        Or pick your own stretch, town to town
+      </Button>
+    </section>
+  );
   const footnote = (
     <p className="text-xs text-muted-foreground">
       From the audit of {routeName}: {files.dream.climate_source}. Where we have no data we say so, and it becomes a check for you.
@@ -488,33 +519,11 @@ function DreamRoute({ route }: { route: string }) {
               </CardContent>
             </Card>
           )}
-          {!asked && (
-            <div className="flex flex-col gap-2.5">
-              <h2 className="text-lg font-semibold">Start from an example trip</h2>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {examples.map((e) => (
-                  <Card key={e.title} size="sm">
-                    <CardHeader>
-                      <CardTitle className="font-semibold">{e.title}</CardTitle>
-                      <CardDescription>{e.sub}</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <Button variant="outline" size="sm" onPress={() => change({ ...EMPTY, month: a.month, ...e.q })}>
-                        Start from this
-                      </Button>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-              <Button variant="ghost" size="sm" className="w-fit" onPress={pickTowns}>
-                <Icons.MapPin data-icon="inline-start" />
-                Or pick your own stretch, town to town
-              </Button>
-            </div>
-          )}
+          {!asked && !media && exampleTrips}
         </section>
       </div>
       {!asked && media && placed && <RouteMediaSection media={media} placed={placed} />}
+      {!asked && media && exampleTrips}
       {footnote}
     </Page>
   );
