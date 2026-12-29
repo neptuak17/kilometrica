@@ -35,7 +35,7 @@ import {
   LinkButton,
   StretchCard,
 } from "@dpg/ui";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { type MouseEvent, type ReactNode, useEffect, useMemo, useState } from "react";
 import { loadDreamFiles, type DreamFiles } from "@dpg/routes";
 import { useRouteList } from "../rider/routes";
 import { Header } from "../shared/Header";
@@ -326,6 +326,13 @@ function DreamRoute({ route }: { route: string }) {
       onChange={change}
     />
   );
+  // The examples can be a long way down; the address stays the question's, with no "#" added.
+  const showExamples = (e: MouseEvent) => {
+    e.preventDefault();
+    const title = document.getElementById("examples-title");
+    title?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    title?.focus({ preventScroll: true });
+  };
   const startFrom = (q: Partial<Ask>) => {
     window.scrollTo({ top: 0 });
     change({ ...EMPTY, month: a.month, ...q });
@@ -333,7 +340,7 @@ function DreamRoute({ route }: { route: string }) {
   // Beside the calendar, under the map; where the route has photos and reading, below those (the owner, 2026-12-29).
   const exampleTrips = (
     <section aria-labelledby="examples-title" className="flex flex-col gap-3.5">
-      <h2 id="examples-title" className={cn("font-semibold", media ? "text-xl" : "text-lg")}>
+      <h2 id="examples-title" tabIndex={-1} className={cn("scroll-mt-6 font-semibold outline-none", media ? "text-xl" : "text-lg")}>
         Start from an example trip
       </h2>
       <div className={cn("grid gap-3 sm:grid-cols-2", media && "lg:grid-cols-3 xl:grid-cols-5")}>
@@ -410,11 +417,19 @@ function DreamRoute({ route }: { route: string }) {
         {!asked && (
           <p className="flex items-center gap-2 text-muted-foreground">
             <Icons.Info className="size-4 shrink-0" />
-            {a.level === null && a.days === null
-              ? "Set your level and the number of days, or start from an example, and we'll show every stretch that fits."
-              : a.level === null
-                ? "Now your level, to see the stretches that fit."
-                : "Now how many days, to see the stretches that fit."}
+            {a.level === null && a.days === null ? (
+              <span>
+                Set your level and the number of days, or{" "}
+                <a href="#examples-title" onClick={showExamples} className="text-primary underline underline-offset-2 hover:no-underline">
+                  start from an example
+                </a>
+                , and we'll show every stretch that fits.
+              </span>
+            ) : a.level === null ? (
+              "Now your level, to see the stretches that fit."
+            ) : (
+              "Now how many days, to see the stretches that fit."
+            )}
           </p>
         )}
       </div>
